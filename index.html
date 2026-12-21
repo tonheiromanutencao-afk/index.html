@@ -115,7 +115,7 @@
       box-shadow: 0 0 0 3px rgba(22, 101, 52, 0.14);
     }
 
-    /* Bloco de Status (OBRIGATÓRIO abaixo da busca e acima dos 4 quadrados) */
+    /* Bloco de Status */
     .status-block {
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -152,7 +152,7 @@
     .st-warn:not(.active) .st-val { color: var(--amber); }
     .st-crit:not(.active) .st-val { color: var(--red); }
 
-    /* Grade 2x2 dos 4 Quadrados Maiores */
+    /* Grade dos Quadrados Principais (Peças e Revisão separados) */
     .tiles-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -163,13 +163,13 @@
       background: var(--bg-card);
       border: 1.5px solid var(--border);
       border-radius: var(--radius);
-      padding: 24px 16px;
+      padding: 22px 16px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
-      gap: 10px;
+      gap: 9px;
       box-shadow: var(--shadow-sm);
       transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
       position: relative;
@@ -181,8 +181,8 @@
       box-shadow: var(--shadow-md);
     }
     .tile-icon {
-      width: 54px;
-      height: 54px;
+      width: 52px;
+      height: 52px;
       border-radius: 15px;
       background: var(--green-tint);
       color: var(--green-main);
@@ -191,7 +191,7 @@
       align-items: center;
       justify-content: center;
     }
-    .tile-icon svg { width: 27px; height: 27px; }
+    .tile-icon svg { width: 26px; height: 26px; }
     .tile-title { font-size: 16px; font-weight: 800; }
     .tile-sub { font-size: 12.5px; color: var(--text-muted); }
     .tile-count {
@@ -376,7 +376,7 @@
     .pf-warn { background: #d97706; }
     .pf-crit { background: #dc2626; }
 
-    /* Tela Fotos: quadrado à esquerda + info à direita */
+    /* Tela Fotos */
     .photo-row-card {
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -517,7 +517,7 @@
       flex-wrap: wrap;
     }
 
-    /* Checklist & SVG do caminhão */
+    /* Checklist & SVG */
     .insp-row {
       display: flex;
       align-items: center;
@@ -591,7 +591,7 @@
       .data-cell.span-3 { grid-column: span 2; }
     }
     @media (max-width: 560px) {
-      .tiles-grid { gap: 10px; }
+      .tiles-grid { grid-template-columns: 1fr; gap: 10px; }
       .tile { padding: 18px 12px; }
       .folders-grid { grid-template-columns: 1fr; }
       .order-card { flex-direction: column; }
@@ -623,7 +623,7 @@
         <button class="btn btn-sm btn-soft" id="clearSearchBtn" style="display:none;" onclick="clearGlobalSearch()">Limpar</button>
       </div>
 
-      <!-- 2. Bloco de Status (Abaixo da pesquisa e acima dos 4 quadrados) -->
+      <!-- 2. Bloco de Status -->
       <div class="status-block" id="statusBlock" aria-label="Status rápido da frota">
         <button class="st-pill active" data-st="TODOS" onclick="applyStatusFromHome('TODOS')">
           <span class="st-val" id="stTodos">46</span>
@@ -651,10 +651,10 @@
         </button>
       </div>
 
-      <!-- Resultados rápidos da busca na Home (só aparece quando digita na busca) -->
+      <!-- Resultados rápidos da busca na Home -->
       <div id="homeSearchResults" class="quick-results" style="display:none;"></div>
 
-      <!-- 3. Grade 2x2 com os 4 quadrados maiores (SEM meias-luas abaixo) -->
+      <!-- 3. Grade dos Quadrados Principais (Peças e Revisão separados) -->
       <section class="tiles-grid" aria-label="Menu principal">
         <button class="tile" onclick="openScreen('ordens')">
           <span class="tile-count" id="tileOrdensCount">46</span>
@@ -668,10 +668,19 @@
         <button class="tile" onclick="openScreen('pecas')">
           <span class="tile-count" id="tilePecasCount">0 pend.</span>
           <div class="tile-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+          </div>
+          <div class="tile-title">Peças</div>
+          <div class="tile-sub">Peças e materiais pendentes por veículo</div>
+        </button>
+
+        <button class="tile" onclick="openScreen('revisao')">
+          <span class="tile-count" id="tileRevisaoCount">0 ref.</span>
+          <div class="tile-icon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           </div>
-          <div class="tile-title">Peças &amp; Revisão</div>
-          <div class="tile-sub">Peças pendentes, filtros e óleo</div>
+          <div class="tile-title">Revisão</div>
+          <div class="tile-sub">Referências de filtros e óleo</div>
         </button>
 
         <button class="tile" onclick="openScreen('fotos')">
@@ -683,7 +692,7 @@
           <div class="tile-sub">Câmera, galeria e backup</div>
         </button>
 
-        <button class="tile" onclick="openScreen('crlve')">
+        <button class="tile" style="grid-column: 1 / -1;" onclick="openScreen('crlve')">
           <span class="tile-count">13 pastas</span>
           <div class="tile-icon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
@@ -720,18 +729,33 @@
       <div id="ordensList" class="list-stack"></div>
     </section>
 
-    <!-- ==================== TELA: PEÇAS & REVISÃO ==================== -->
+    <!-- ==================== TELA: PEÇAS ==================== -->
     <section id="view-pecas" class="view">
       <div class="sub-header">
         <button class="btn btn-soft" onclick="openScreen('home')">← Voltar ao Início</button>
-        <div class="sub-title">Peças &amp; Revisão</div>
-        <button class="btn btn-sm btn-primary" onclick="addFilterRow()">+ Nova Referência</button>
+        <div class="sub-title">Peças</div>
+        <span class="badge b-amber" id="pecasPendingBadge">0 pendente(s)</span>
       </div>
 
-      <div class="card card-pad" style="margin-bottom:14px;">
+      <div class="filter-bar">
+        <select class="select" id="pecasVehicleFilter" style="flex:1;min-width:230px;"></select>
+        <input type="text" class="input" id="pecasSearchInput" style="flex:1;min-width:190px;" placeholder="Filtrar peça, placa, apelido ou pasta..." />
+        <button class="btn btn-sm btn-soft" onclick="clearPecasFilter()">Limpar</button>
+      </div>
+
+      <div class="card card-pad">
         <h3 style="font-size:15.5px;font-weight:800;margin-bottom:4px;">Peças / Materiais Pendentes</h3>
         <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:12px;">Conclua itens rapidamente ou abra o veículo para adicionar mais peças.</p>
         <div id="pendingPartsBoard" class="list-stack"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TELA: REVISÃO ==================== -->
+    <section id="view-revisao" class="view">
+      <div class="sub-header">
+        <button class="btn btn-soft" onclick="openScreen('home')">← Voltar ao Início</button>
+        <div class="sub-title">Revisão</div>
+        <button class="btn btn-sm btn-primary" onclick="addFilterRow()">+ Nova Referência</button>
       </div>
 
       <div class="card card-pad">
@@ -875,7 +899,6 @@
     ];
 
     const VEHICLES = [
-      // DIVERSOS (18)
       { pasta:"DIVERSOS", apelido:"CAMINHÃO VALDIR", placa:"LBW4644", placaAnt:"-", marca:"VW/23.250 E", especie:"CARGA CAMINHAO", anoFab:"2005", anoMod:"2005", cor:"BRANCA", comb:"DIESEL", pot:"250CV", eixos:"3", pbt:"23.0", cmt:"-", renavam:"00870133748", chassi:"9BW3N82TX5R530019", motor:"0030901594", prop:"ANTONIO GOMES DE LIMA", doc:"372.579.602-59", uf:"PA", ex:"2025", obs:"R.D. Banco da Amazônia S.A., suspensão elevada" },
       { pasta:"DIVERSOS", apelido:"VW 24.280 BOIADEIRO", placa:"OTO2C30", placaAnt:"OTO2230/PA", marca:"VW/24.280 CRM 6X2", especie:"CARGA CAMINHAO", anoFab:"2012", anoMod:"2013", cor:"VERMELHA", comb:"DIESEL", pot:"280CV", eixos:"3", pbt:"24.0", cmt:"-", renavam:"00503413518", chassi:"953658242DR314997", motor:"2093367A523365", prop:"VWB RIBEIRO LOCACAO DE VEICULOS EIRELI", doc:"38.244.508/0001-08", uf:"PA", ex:"2025", obs:"SEM OBSERVAÇÕES" },
       { pasta:"DIVERSOS", apelido:"ANTONIO PRETA ANT, MARCOS", placa:"RWQ4199", placaAnt:"-", marca:"I/TOYOTA HILUX SWSRXA4FD", especie:"UTILITARIO", anoFab:"2021", anoMod:"2021", cor:"PRETA", comb:"DIESEL", pot:"204CV", eixos:"2", pbt:"3.0", cmt:"-", renavam:"01282411290", chassi:"8AJBA3FS2M0303902", motor:"1GD5055493", prop:"RANI COMERCIO DE VEICULOS LTDA", doc:"08.201.738/0001-29", uf:"PA", ex:"2025", obs:"ALIENAÇÃO FIDUCIÁRIA" },
@@ -894,55 +917,33 @@
       { pasta:"DIVERSOS", apelido:"JEEP ANTONIO MARIA", placa:"RXE1A30", placaAnt:"-", marca:"JEEP/COMPASS TRAIL TD", especie:"AUTOMOVEL", anoFab:"2022", anoMod:"2023", cor:"PRETA", comb:"DIESEL", pot:"170CV", eixos:"2", pbt:"2.1", cmt:"-", renavam:"01333000143", chassi:"988675119PKL84662", motor:"463495081049462", prop:"AMANDA DOS SANTOS BEZERRA", doc:"029.151.932-66", uf:"PA", ex:"2025", obs:"ALIENAÇÃO FIDUCIÁRIA" },
       { pasta:"DIVERSOS", apelido:"MOTO BROS CARLÃO", placa:"QDM2376", placaAnt:"-", marca:"HONDA/NXR160 BROS ESDD", especie:"MOTOCICLETA", anoFab:"2016", anoMod:"2016", cor:"VERMELHA", comb:"ALCOOL/GASOLINA", pot:"14CV", eixos:"2", pbt:"0.3", cmt:"-", renavam:"01093736612", chassi:"9C2KD0810GR458417", motor:"KD08E1G458416", prop:"CORNELIO LOPES CORDEIRO", doc:"024.175.582-46", uf:"PA", ex:"2025", obs:"A.F: Adm de Consórcio Nacional HO" },
       { pasta:"DIVERSOS", apelido:"REBOQUE LIBERATO", placa:"QEX4B98", placaAnt:"QEX4198/PA", marca:"SR/LIBRELATO CACAENCR 3E", especie:"SEMI-REBOQUE", anoFab:"2018", anoMod:"2019", cor:"PRETA", comb:"-", pot:"0CV", eixos:"3", pbt:"32.0", cmt:"-", renavam:"01172259485", chassi:"97T0AN893KC005741", motor:"-", prop:"SUL PARA DISTRIBUIDORA E TRANSPORTE EIRE", doc:"39.382.113/0001-34", uf:"PA", ex:"2025", obs:"A.F: Conseg Administradora de Con" },
-
-      // JFP USINA (6)
       { pasta:"JFP USINA", apelido:"M.BENS L1218", placa:"MVY6B60", placaAnt:"MVY6160/PA", marca:"M.BENZ/L 1218 R", especie:"CARGA CAMINHAO", anoFab:"1998", anoMod:"1999", cor:"VERMELHA", comb:"DIESEL", pot:"170CV", eixos:"2", pbt:"12.3", cmt:"22.5", renavam:"00736790454", chassi:"9BM694004WB183333", motor:"37794010419653", prop:"JFP INDUSTRIA COM E SERV DE MASSA ASFA", doc:"37.555.326/0001-95", uf:"PA", ex:"2025", obs:"SEM OBSERVAÇÕES" },
       { pasta:"JFP USINA", apelido:"JFP INDUSTRIA TANQUE", placa:"NVE7I69", placaAnt:"NVE7869/PA", marca:"SR/CMICIFALI DSTA", especie:"SEMI-REBOQUE", anoFab:"2009", anoMod:"2009", cor:"PRATA", comb:"-", pot:"0CV", eixos:"1", pbt:"10.5", cmt:"-", renavam:"00281358680", chassi:"9A9S426SE9CDP6277", motor:"-", prop:"JFP INDUSTRIA COM E SERV DE MASSA ASFA", doc:"37.555.326/0001-95", uf:"PA", ex:"2025", obs:"SEM OBSERVAÇÕES" },
       { pasta:"JFP USINA", apelido:"BITREM PEZÃO 1", placa:"RXJ6C13", placaAnt:"-", marca:"SR/FACCHINI SRF QRPC", especie:"SEMI-REBOQUE", anoFab:"2023", anoMod:"2023", cor:"PRETA", comb:"-", pot:"0CV", eixos:"3", pbt:"25.5", cmt:"-", renavam:"01338617700", chassi:"94BJ1243PPV002412", motor:"-", prop:"JFP INDUSTRIA COM E SERV DE MASSA ASFA", doc:"37.555.326/0001-95", uf:"PA", ex:"2025", obs:"ALIENAÇÃO FIDUCIÁRIA" },
       { pasta:"JFP USINA", apelido:"BITREM PEZÃO 2", placa:"RXJ6C33", placaAnt:"-", marca:"SR/FACCHINI SRF PC", especie:"SEMI-REBOQUE", anoFab:"2023", anoMod:"2023", cor:"PRETA", comb:"-", pot:"0CV", eixos:"3", pbt:"25.5", cmt:"-", renavam:"01338616118", chassi:"94BJ1243PPV002413", motor:"-", prop:"JFP INDUSTRIA COM E SERV DE MASSA ASFA", doc:"37.555.326/0001-95", uf:"PA", ex:"2025", obs:"ALIENAÇÃO FIDUCIÁRIA" },
       { pasta:"JFP USINA", apelido:"MAQUINA ASFALTO", placa:"HYT5J67", placaAnt:"HYT5967/PA", marca:"SR/CMI CIFALI MAGNUM 80", especie:"SEMI-REBOQUE", anoFab:"2008", anoMod:"2008", cor:"BRANCA", comb:"-", pot:"0CV", eixos:"3", pbt:"32.0", cmt:"-", renavam:"00980955238", chassi:"9A9LMXXYS8CDP6067", motor:"-", prop:"JFP INDUSTRIA COM E SERV DE MASSA ASFA", doc:"37.555.326/0001-95", uf:"PA", ex:"2025", obs:"SEM OBSERVAÇÕES" },
       { pasta:"JFP USINA", apelido:"VOLVO FH WESLEY", placa:"MVY6F52", placaAnt:"MVY6552/PA", marca:"VOLVO/FH12 380 4X2T", especie:"CAMINHAO TRATOR", anoFab:"2005", anoMod:"2006", cor:"BRANCA", comb:"DIESEL", pot:"380CV", eixos:"3", pbt:"23.0", cmt:"60.0", renavam:"00865453241", chassi:"9BVAN50A66E715186", motor:"D12 537394 D1 E", prop:"JFP INDUSTRIA COM E SERV DE MASSA ASFA", doc:"37.555.326/0001-95", uf:"PA", ex:"2025", obs:"SEM OBSERVAÇÕES" },
-
-      // DIVERSOS MARANHÃO (4)
       { pasta:"DIVERSOS MARANHÃO", apelido:"FORD CARGO 2042", placa:"IUQ2A42", placaAnt:"-", marca:"FORD/CARGO 2042 AT", especie:"CAMINHAO TRATOR", anoFab:"2013", anoMod:"2013", cor:"PRATA", comb:"DIESEL", pot:"420CV", eixos:"2", pbt:"16.0", cmt:"49.0", renavam:"00559190298", chassi:"9BFYTA9A1DBL45355", motor:"5042304", prop:"AUTO VEICULOS JACUTINGA LTDA", doc:"21.431.127/0001-35", uf:"MG", ex:"2022", obs:"SEM OBSERVAÇÕES" },
       { pasta:"DIVERSOS MARANHÃO", apelido:"M. BENZ AXOR 3131 ISAAC", placa:"ROH6B10", placaAnt:"ROH6B10/MA", marca:"M.BENZ/AXOR 3131 6X4", especie:"CARGA CAMINHAO", anoFab:"2022", anoMod:"2023", cor:"BRANCA", comb:"DIESEL", pot:"310CV", eixos:"3", pbt:"23.0", cmt:"63.0", renavam:"01290555386", chassi:"9BM958264NB249789", motor:"92699201370405", prop:"A GOMES DE LIMA COMERCIO E SERVICO EIREL", doc:"33.371.342/0002-58", uf:"MA", ex:"2021", obs:"SEM OBSERVAÇÕES" },
       { pasta:"DIVERSOS MARANHÃO", apelido:"M.BENS AXOR 3131 ARTHUR", placa:"ROG0D98", placaAnt:"ROG0D98/MA", marca:"M.BENZ/AXOR 3131 6X4", especie:"CARGA CAMINHAO", anoFab:"2021", anoMod:"2022", cor:"BRANCA", comb:"DIESEL", pot:"310CV", eixos:"3", pbt:"23.0", cmt:"63.0", renavam:"01284004390", chassi:"9BM958264NB250991", motor:"92699201369838", prop:"SE RAMOS EMPREENDIMENTOS LTDA", doc:"23.917.309/0001-46", uf:"MA", ex:"2024", obs:"RESTRIÇÃO JUDICIAL RENAJUD; ALIENAÇÃO FIDUCIÁRIA" },
       { pasta:"DIVERSOS MARANHÃO", apelido:"V.W METEOR", placa:"ROH0C72", placaAnt:"ROH0C72/MA", marca:"VW/29.520 METEOR 6X4", especie:"CAMINHAO TRATOR", anoFab:"2021", anoMod:"2022", cor:"BRANCA", comb:"DIESEL", pot:"520CV", eixos:"3", pbt:"23.0", cmt:"80.0", renavam:"01287909083", chassi:"9539B8TJ5NR202576", motor:"5256133A056130", prop:"TBA BOGEA CE SERVICOS EIRELI", doc:"27.391.353/0001-16", uf:"MA", ex:"2023", obs:"RESTRIÇÃO JUDICIAL RENAJUD; ALIENAÇÃO FIDUCIÁRIA" },
-
-      // J G DE LIMA LTDA (4)
       { pasta:"J G DE LIMA LTDA", apelido:"AXOR 3131 VERMELHO", placa:"QDX7I07", placaAnt:"QDX7807/PA", marca:"M.BENZ/AXOR 3131 6X4", especie:"CARGA CAMINHAO", anoFab:"2018", anoMod:"2018", cor:"VERMELHA", comb:"DIESEL", pot:"310CV", eixos:"3", pbt:"23.0", cmt:"63.0", renavam:"01165766156", chassi:"9BM958264JB104017", motor:"92699201243346", prop:"JG DE LIMA LTDA EPP", doc:"49.967.397/0001-84", uf:"PA", ex:"2025", obs:"SEM OBSERVAÇÕES" },
       { pasta:"J G DE LIMA LTDA", apelido:"BOIADEIRA GALO", placa:"JVV6D71", placaAnt:"JVV6371/PA", marca:"M.BENZ/L 1318", especie:"CARGA CAMINHAO", anoFab:"2008", anoMod:"2008", cor:"VERMELHA", comb:"DIESEL", pot:"177CV", eixos:"2", pbt:"13.9", cmt:"23.0", renavam:"00953036227", chassi:"9BM6940008B578009", motor:"90497600762852", prop:"JG DE LIMA LTDA EPP", doc:"49.967.397/0001-84", uf:"PA", ex:"2026", obs:"SEM OBSERVAÇÕES" },
       { pasta:"J G DE LIMA LTDA", apelido:"STRADA CARLÃO", placa:"SIR1A81", placaAnt:"-", marca:"FIAT/STRADA ENDURAN CS13", especie:"CAMINHONETE", anoFab:"2023", anoMod:"2024", cor:"BRANCA", comb:"ALCOOL/GASOLINA", pot:"107CV", eixos:"2", pbt:"1.8", cmt:"2.2", renavam:"01357731377", chassi:"9BD281AJRRYE38374", motor:"463510128648875", prop:"JG DE LIMA LTDA EPP", doc:"49.967.397/0001-84", uf:"PA", ex:"2026", obs:"SEM OBSERVAÇÕES" },
       { pasta:"J G DE LIMA LTDA", apelido:"BASCULANTE DIONIZIO", placa:"HXF2C96", placaAnt:"-", marca:"SR/NOMA SR3E27 BCM", especie:"SEMI-REBOQUE", anoFab:"2005", anoMod:"2006", cor:"BRANCA", comb:"-", pot:"0CV", eixos:"3", pbt:"31.9", cmt:"-", renavam:"00862023718", chassi:"9EP02103061000170", motor:"-", prop:"JG DE LIMA LTDA EPP", doc:"49.967.397/0001-84", uf:"PA", ex:"2025", obs:"SEM OBSERVAÇÕES" },
-
-      // HOLANDA MAQUINAS E EQUIPAMENTOS (3)
       { pasta:"HOLANDA MAQUINAS E EQUIPAMENTOS", apelido:"HILUX BRANCA HEITOR", placa:"QEG6817", placaAnt:"-", marca:"I/TOYOTA HILUX CSLSTM4FD", especie:"CAMINHONETE", anoFab:"2018", anoMod:"2019", cor:"BRANCA", comb:"DIESEL", pot:"204CV", eixos:"2", pbt:"3.1", cmt:"-", renavam:"01174867598", chassi:"8AJFA8CB8K2005584", motor:"1GDG066841", prop:"HOLANDA MAQUINAS E EQUIPAMENTOS LTDA", doc:"23.481.576/0001-13", uf:"PA", ex:"2024", obs:"SEM OBSERVAÇÕES" },
       { pasta:"HOLANDA MAQUINAS E EQUIPAMENTOS", apelido:"HILUX FERNANDA", placa:"PTY8E32", placaAnt:"-", marca:"I/TOYOTA HILUX CDSRXA4FD", especie:"CAMINHONETE", anoFab:"2020", anoMod:"2021", cor:"PRATA", comb:"DIESEL", pot:"204CV", eixos:"2", pbt:"3.1", cmt:"-", renavam:"01251640742", chassi:"8AJBA3CD5M1648468", motor:"1GDG201462", prop:"HOLANDA MAQUINAS E EQUIPAMENTOS LTDA", doc:"23.481.576/0001-13", uf:"PA", ex:"2026", obs:"SEM OBSERVAÇÕES" },
       { pasta:"HOLANDA MAQUINAS E EQUIPAMENTOS", apelido:"HILUX PRATA ARISTEU", placa:"QVZ2G06", placaAnt:"-", marca:"I/TOYOTA HILUX CSLSTM4FD", especie:"CAMINHONETE", anoFab:"2021", anoMod:"2021", cor:"PRATA", comb:"DIESEL", pot:"204CV", eixos:"2", pbt:"3.1", cmt:"-", renavam:"01272947545", chassi:"8AJDA8CBXM6046270", motor:"1GDG242759", prop:"HOLANDA MAQUINAS E EQUIPAMENTOS LTDA", doc:"23.481.576/0001-13", uf:"PA", ex:"2025", obs:"SEM OBSERVAÇÕES" },
-
-      // LAVAGEM (3)
       { pasta:"LAVAGEM", apelido:"M.BENS 710 AZUL", placa:"IAP2196", placaAnt:"-", marca:"M.BENZ/710", especie:"CARGA CAMINHAO", anoFab:"2009", anoMod:"2009", cor:"AZUL", comb:"DIESEL", pot:"115CV", eixos:"2", pbt:"6.7", cmt:"9.1", renavam:"00183949579", chassi:"9BM6881599B680912", motor:"37497600849363", prop:"LAVAGEM E CLASSIFICACAO GOMES DE LIMA CO", doc:"05.547.359/0001-05", uf:"PA", ex:"2021", obs:"Sem reserva de domínio" },
       { pasta:"LAVAGEM", apelido:"SCANIA P310", placa:"OTJ2I10", placaAnt:"OTJ2810/PA", marca:"SCANIA/P 310 B8X2", especie:"CARGA CAMINHAO", anoFab:"2012", anoMod:"2013", cor:"VERDE", comb:"DIESEL", pot:"310CV", eixos:"4", pbt:"33.2", cmt:"45.0", renavam:"00502383038", chassi:"9BSP8X200D3815409", motor:"8200395", prop:"LAVAGEM E CLASSIFICACAO GOMES DE LIMA CO", doc:"05.547.359/0001-05", uf:"PA", ex:"2025", obs:"ALIENAÇÃO FIDUCIÁRIA" },
       { pasta:"LAVAGEM", apelido:"ONIBUS FAZENDA BRANCO", placa:"JTG2814", placaAnt:"-", marca:"M.BENZ/OF 1315", especie:"ONIBUS", anoFab:"1992", anoMod:"1992", cor:"BRANCA", comb:"DIESEL", pot:"136CV", eixos:"2", pbt:"13.0", cmt:"-", renavam:"00141585749", chassi:"9BM384098NB946969", motor:"37690910147291", prop:"LAVAGEM E CLASSIFICACAO GOMES DE LIMA CO", doc:"05.547.359/0001-05", uf:"PA", ex:"2025", obs:"Sem reserva de domínio" },
-
-      // JOÃO (2)
       { pasta:"JOÃO", apelido:"HILUX JOÃO", placa:"RXF9B68", placaAnt:"-", marca:"I/TOYOTA HILUX CDGRSA4ND", especie:"CAMINHONETE", anoFab:"2023", anoMod:"2024", cor:"VERMELHA", comb:"DIESEL", pot:"224CV", eixos:"2", pbt:"3.1", cmt:"6.6", renavam:"01365655439", chassi:"8AJBA3CD6R1792778", motor:"1GDG427928", prop:"AG DE LIMA LTDA", doc:"49.828.977/0001-90", uf:"PA", ex:"2025", obs:"RECALL NÃO ATENDIDO" },
       { pasta:"JOÃO", apelido:"GAIOLA PEQUENA", placa:"EGJ4087", placaAnt:"-", marca:"M.BENZ/L 1318", especie:"CARGA CAMINHAO", anoFab:"2011", anoMod:"2012", cor:"VERMELHA", comb:"DIESEL", pot:"177CV", eixos:"2", pbt:"13.9", cmt:"23.0", renavam:"00387143750", chassi:"9BM694000CB833201", motor:"90497600979832", prop:"JOAO GOMES DE LIMA", doc:"423.850.752-53", uf:"PA", ex:"2025", obs:"Sem reserva de domínio" },
-
-      // MARCOS (2)
       { pasta:"MARCOS", apelido:"ONIBUS MARCOS", placa:"JTO2359", placaAnt:"-", marca:"IMP/M.BENZ OF 1620", especie:"ONIBUS", anoFab:"1995", anoMod:"1995", cor:"BRANCA", comb:"DIESEL", pot:"204CV", eixos:"2", pbt:"16.0", cmt:"-", renavam:"00640495214", chassi:"8AB384079SA112503", motor:"37699350268666", prop:"G.EA. TRANSPORTES GARRAFAO DO NORTE LT", doc:"10.719.196/0001-22", uf:"PA", ex:"2025", obs:"Sem reserva de domínio" },
       { pasta:"MARCOS", apelido:"RAPTOR", placa:"SMO1C64", placaAnt:"-", marca:"I/FORD RANGER RAPCD3G4A", especie:"CAMINHONETE", anoFab:"2023", anoMod:"2024", cor:"PRETA", comb:"GASOLINA", pot:"397CV", eixos:"2", pbt:"3.1", cmt:"5.4", renavam:"01393381640", chassi:"MPBAR2F10RX571095", motor:"DD2BPX571095", prop:"FERNANDO NICACIO DIAS QUINTAIROS", doc:"077.046.522-65", uf:"PA", ex:"2025", obs:"SEM OBSERVAÇÕES" },
-
-      // F G DE LIMA LTDA (1)
       { pasta:"F G DE LIMA LTDA", apelido:"TRITON JEAN", placa:"RVC0H31", placaAnt:"-", marca:"MMC/TRITON SPORT GLS AT", especie:"CAMINHONETE", anoFab:"2022", anoMod:"2023", cor:"CINZA", comb:"DIESEL", pot:"190CV", eixos:"2", pbt:"2.9", cmt:"-", renavam:"01321929355", chassi:"93XSYKL1TPCN59817", motor:"4N15BAJ0119", prop:"FG DE LIMA LTDA", doc:"49.967.456/0001-14", uf:"PA", ex:"2025", obs:"SEM OBSERVAÇÕES" },
-
-      // FERRO E AÇO (1)
       { pasta:"FERRO E AÇO", apelido:"BAU VERMELHO", placa:"OTI5D50", placaAnt:"OTI5350/PA", marca:"VW/8.160 DRC 4X2", especie:"CARGA CAMINHAO", anoFab:"2012", anoMod:"2013", cor:"VERMELHA", comb:"DIESEL", pot:"160CV", eixos:"2", pbt:"8.1", cmt:"-", renavam:"00502197064", chassi:"9531M52P8DR311320", motor:"89052376", prop:"LIMA FERRO E ACO INDUSTRIA LTDA", doc:"18.891.118/0001-12", uf:"PA", ex:"2025", obs:"SEM OBSERVAÇÕES" },
-
-      // FRANCISCO (1)
       { pasta:"FRANCISCO", apelido:"HILUX BRANCA NAELY", placa:"QVQ7C43", placaAnt:"-", marca:"I/TOYOTA HILUX CDSRXA4FD", especie:"CAMINHONETE", anoFab:"2021", anoMod:"2021", cor:"BRANCA", comb:"DIESEL", pot:"204CV", eixos:"2", pbt:"3.1", cmt:"-", renavam:"01262580746", chassi:"8AJBA3CD3M1662529", motor:"1GDG227120", prop:"FRANCISCO GOMES DE LIMA", doc:"688.403.302-91", uf:"PA", ex:"2026", obs:"SEM OBSERVAÇÕES" },
-
-      // SAMARA (1)
       { pasta:"SAMARA", apelido:"SAMARA", placa:"SZA1I58", placaAnt:"-", marca:"TOYOTA/YARIS HA XS15", especie:"AUTOMOVEL", anoFab:"2023", anoMod:"2024", cor:"BRANCA", comb:"ALCOOL/GASOLINA", pot:"110CV", eixos:"2", pbt:"1.6", cmt:"1.6", renavam:"01372778583", chassi:"9BRKC3F37R8277545", motor:"4729813", prop:"MARIA SAMARA LIMA RAMOS", doc:"006.072.602-46", uf:"PA", ex:"2025", obs:"ALIENAÇÃO FIDUCIÁRIA" }
     ];
 
@@ -1105,6 +1106,7 @@
         if (pend > 0 || oil.status !== "OK") activeOs++;
       });
       const photosCount = Object.keys(state.photos || {}).length;
+      const refsCount = (state.filters || []).length;
 
       document.getElementById("activeOsText").textContent = activeOs + " ordens";
       document.getElementById("stTodos").textContent = VEHICLES.length;
@@ -1116,6 +1118,7 @@
 
       document.getElementById("tileOrdensCount").textContent = VEHICLES.length;
       document.getElementById("tilePecasCount").textContent = pecasCount + " pend.";
+      document.getElementById("tileRevisaoCount").textContent = refsCount + " ref.";
       document.getElementById("tileFotosCount").textContent = photosCount + " fotos";
     }
 
@@ -1130,6 +1133,7 @@
       window.scrollTo(0, 0);
       if (screen === "ordens") renderOrdensList();
       else if (screen === "pecas") renderPecasView();
+      else if (screen === "revisao") renderRevisaoView();
       else if (screen === "fotos") renderPhotosView();
       else if (screen === "crlve") renderCrlveView();
     }
@@ -1192,6 +1196,18 @@
         FOLDERS.map(function (f) { return '<option value="' + esc(f) + '">' + esc(f) + '</option>'; }).join("");
       document.getElementById("ordensFolderFilter").innerHTML = opts;
       document.getElementById("crlvFolderSelect").innerHTML = opts;
+    }
+
+    function populatePecasVehicleSelect() {
+      const sel = document.getElementById("pecasVehicleFilter");
+      if (!sel) return;
+      const cur = sel.value || "TODOS";
+      const opts = '<option value="TODOS">Todos os veículos (filtro por veículo)</option>' +
+        VEHICLES.map(function (v) {
+          return '<option value="' + esc(v.placa) + '">' + esc(v.placa) + ' — ' + esc(v.apelido) + ' (' + esc(v.pasta) + ')</option>';
+        }).join("");
+      sel.innerHTML = opts;
+      sel.value = cur;
     }
 
     function toggleSortOrder() {
@@ -1288,34 +1304,53 @@
     }
 
     // =========================================================================
-    // 6. TELA: PEÇAS & REVISÃO + CATÁLOGO DE FILTROS & ÓLEO
+    // 6. TELA: PEÇAS (FILTRO POR VEÍCULO + PENDENTES) E TELA: REVISÃO
     // =========================================================================
+    function clearPecasFilter() {
+      document.getElementById("pecasVehicleFilter").value = "TODOS";
+      document.getElementById("pecasSearchInput").value = "";
+      renderPecasView();
+    }
+
     function renderPecasView() {
+      populatePecasVehicleSelect();
+      const placaFilter = document.getElementById("pecasVehicleFilter").value;
+      const q = (document.getElementById("pecasSearchInput").value || "").trim().toLowerCase();
+
       const board = document.getElementById("pendingPartsBoard");
       const rows = [];
       VEHICLES.forEach(function (v, idx) {
+        if (placaFilter !== "TODOS" && v.placa !== placaFilter) return;
         getPendingParts(v.placa).forEach(function (p) {
-          rows.push({ v: v, idx: idx, p: p });
+          const hay = (p.name + " " + v.apelido + " " + v.placa + " " + v.pasta + " " + v.marca).toLowerCase();
+          if (!q || hay.indexOf(q) >= 0) {
+            rows.push({ v: v, idx: idx, p: p });
+          }
         });
       });
 
+      document.getElementById("pecasPendingBadge").textContent = rows.length + " pendente(s)";
+
       if (!rows.length) {
-        board.innerHTML = '<div style="font-size:13.5px;color:var(--green-dark);padding:8px;">Nenhuma peça pendente no momento. Toda a frota está em dia!</div>';
-      } else {
-        board.innerHTML = rows.map(function (r) {
-          return '<div class="insp-row">' +
-            '<div>' +
-              '<div style="font-weight:800;font-size:14px;">' + esc(r.p.name) + '</div>' +
-              '<div style="font-size:12px;color:var(--text-muted);">' + esc(r.v.apelido) + ' · <span class="mono">' + esc(r.v.placa) + '</span> · ' + esc(r.v.pasta) + '</div>' +
-            '</div>' +
-            '<div style="display:flex;gap:6px;">' +
-              '<button class="btn btn-sm btn-soft" onclick="openDossier(' + r.idx + ', \'revisao\')">Abrir</button>' +
-              '<button class="btn btn-sm btn-primary" onclick="markPartDoneGlobal(\'' + esc(r.v.placa) + '\', \'' + esc(r.p.id) + '\')">Concluir</button>' +
-            '</div>' +
-          '</div>';
-        }).join("");
+        board.innerHTML = '<div style="font-size:13.5px;color:var(--green-dark);padding:8px;">Nenhuma peça pendente para o filtro selecionado.</div>';
+        return;
       }
 
+      board.innerHTML = rows.map(function (r) {
+        return '<div class="insp-row">' +
+          '<div>' +
+            '<div style="font-weight:800;font-size:14px;">' + esc(r.p.name) + '</div>' +
+            '<div style="font-size:12px;color:var(--text-muted);">' + esc(r.v.apelido) + ' · <span class="mono">' + esc(r.v.placa) + '</span> · ' + esc(r.v.pasta) + '</div>' +
+          '</div>' +
+          '<div style="display:flex;gap:6px;">' +
+            '<button class="btn btn-sm btn-soft" onclick="openDossier(' + r.idx + ', \'revisao\')">Abrir</button>' +
+            '<button class="btn btn-sm btn-primary" onclick="markPartDoneGlobal(\'' + esc(r.v.placa) + '\', \'' + esc(r.p.id) + '\')">Concluir</button>' +
+          '</div>' +
+        '</div>';
+      }).join("");
+    }
+
+    function renderRevisaoView() {
       const tbody = document.getElementById("filterCatalogBody");
       tbody.innerHTML = state.filters.map(function (f, i) {
         return '<tr>' +
@@ -1349,17 +1384,17 @@
     function addFilterRow() {
       state.filters.push({ familia:"Nova Família", oleo:"15W-40", fOleo:"-", fComb:"-", fAr:"-", km:"15.000 km" });
       saveState("Referência adicionada");
-      renderPecasView();
+      renderRevisaoView();
     }
 
     function removeFilterRow(i) {
       state.filters.splice(i, 1);
       saveState("Referência removida");
-      renderPecasView();
+      renderRevisaoView();
     }
 
     // =========================================================================
-    // 7. TELA: FOTOS (FOTO QUADRADA À ESQUERDA + INFORMAÇÕES À DIREITA)
+    // 7. TELA: FOTOS
     // =========================================================================
     function renderPhotosView() {
       const q = (document.getElementById("photosSearchInput").value || "").trim().toLowerCase();
@@ -1400,7 +1435,7 @@
     }
 
     // =========================================================================
-    // 8. TELA: CRLV-E (13 PASTAS + DADOS COMPLETOS + VISUALIZADOR PDF REAL)
+    // 8. TELA: CRLV-E
     // =========================================================================
     function renderCrlveView() {
       const grid = document.getElementById("crlvFoldersGrid");
@@ -1479,7 +1514,6 @@
       renderCrlveView();
     }
 
-    // Gerador minimalista de PDF válido em puro JavaScript (100% offline)
     function buildPdfBlob(v) {
       function clean(s) {
         return String(s || "-").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[()\\]/g, " ");
@@ -1584,7 +1618,7 @@
     }
 
     // =========================================================================
-    // 9. MODAL DOSSIÊ DO VEÍCULO (CRLV-E, REVISÃO, DIAGRAMA SVG & FOTOS)
+    // 9. MODAL DOSSIÊ DO VEÍCULO
     // =========================================================================
     function openDossier(idx, tab) {
       currentDossierIdx = idx;
@@ -1653,7 +1687,7 @@
           '</div>' +
           '<div><button class="btn btn-sm btn-primary" onclick="quickOilOkModal()">Registrar Troca OK</button></div>' +
           '<div>' +
-            '<label class="data-label">Peças para Revisão</label>' +
+            '<label class="data-label">Solicitação de Peças</label>' +
             '<div style="display:flex;gap:8px;margin-top:6px;margin-bottom:10px;">' +
               '<input type="text" class="input" id="newPartInput" style="flex:1;" placeholder="Ex.: Filtro de óleo, pastilha, correia..." />' +
               '<button class="btn btn-sm btn-primary" onclick="addPartToVehicle()">Adicionar</button>' +
@@ -1867,6 +1901,8 @@
             };
             saveState("Backup restaurado com sucesso");
             if (currentScreen === "fotos") renderPhotosView();
+            else if (currentScreen === "pecas") renderPecasView();
+            else if (currentScreen === "revisao") renderRevisaoView();
           } else {
             showToast("Arquivo JSON inválido.");
           }
@@ -1898,6 +1934,7 @@
       if (currentScreen === "fotos") renderPhotosView();
       else if (currentScreen === "ordens") renderOrdensList();
       else if (currentScreen === "pecas") renderPecasView();
+      else if (currentScreen === "revisao") renderRevisaoView();
     }
 
     function downloadBlob(blob, filename) {
@@ -1915,12 +1952,15 @@
     // 12. INICIALIZAÇÃO
     // =========================================================================
     populateFolderSelects();
+    populatePecasVehicleSelect();
     updateCounters();
 
     document.getElementById("globalSearchInput").addEventListener("input", renderHomeSearchResults);
     document.getElementById("ordensSearchInput").addEventListener("input", renderOrdensList);
     document.getElementById("ordensStatusFilter").addEventListener("change", renderOrdensList);
     document.getElementById("ordensFolderFilter").addEventListener("change", renderOrdensList);
+    document.getElementById("pecasVehicleFilter").addEventListener("change", renderPecasView);
+    document.getElementById("pecasSearchInput").addEventListener("input", renderPecasView);
     document.getElementById("photosSearchInput").addEventListener("input", renderPhotosView);
     document.getElementById("crlvFolderSelect").addEventListener("change", function (e) {
       selectedCrlvFolder = e.target.value;
