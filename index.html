@@ -1,0 +1,3357 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lima Citros v4.0 — Gestão de Frota</title>
+  <style>
+    :root {
+      --bg-app: #0f1115;
+      --bg-card: #161920;
+      --bg-elevated: #1c2028;
+      --bg-grouped: #222731;
+      --hairline: rgba(255, 255, 255, 0.08);
+      --hairline-strong: rgba(255, 255, 255, 0.14);
+
+      --ink: #f1f5f9;
+      --ink-secondary: #94a3b8;
+      --ink-tertiary: #64748b;
+
+      --accent: #22c55e;
+      --accent-mid: #16a34a;
+      --accent-bright: #4ade80;
+      --accent-soft: rgba(34, 197, 94, 0.12);
+      --accent-ring: rgba(34, 197, 94, 0.25);
+
+      --ok: #4ade80;
+      --ok-bg: rgba(34, 197, 94, 0.14);
+      --warn: #fbbf24;
+      --warn-bg: rgba(245, 158, 11, 0.14);
+      --crit: #f87171;
+      --crit-bg: rgba(239, 68, 68, 0.14);
+      --info: #60a5fa;
+      --info-bg: rgba(59, 130, 246, 0.14);
+
+      --r-xl: 18px;
+      --r-lg: 14px;
+      --r-md: 10px;
+      --r-sm: 8px;
+
+      --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.35);
+      --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.45);
+      --shadow-hover: 0 12px 28px rgba(0, 0, 0, 0.6);
+      --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.75);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100%;
+      background: radial-gradient(circle at top center, #161b22 0%, #0f1115 48%, #0a0c0f 100%);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea { font-family: inherit; }
+    button { cursor: pointer; }
+
+    .topbar-banner {
+      width: 100%;
+      background: linear-gradient(180deg, rgba(22, 27, 34, 0.98) 0%, rgba(15, 17, 21, 0.96) 100%);
+      border-bottom: 1px solid var(--hairline);
+      padding: 8px 18px 6px;
+    }
+    .topbar-banner-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .topbar-logo-pill {
+      display: inline-flex;
+      align-items: center;
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 4px 12px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(34, 197, 94, 0.28);
+      height: 44px;
+    }
+    .topbar-logo-pill img {
+      height: 36px;
+      width: auto;
+      max-width: 260px;
+      object-fit: contain;
+      display: block;
+    }
+    .topbar-banner-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-tertiary);
+    }
+    .topbar-banner-meta .sep {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--accent);
+      opacity: 0.7;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(15, 17, 21, 0.85);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--hairline);
+    }
+    .topbar-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #22c55e 0%, #15803d 100%);
+      color: #052e16;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 14px;
+      letter-spacing: -0.02em;
+      box-shadow: 0 0 16px rgba(34, 197, 94, 0.25);
+    }
+    .brand-mark-img {
+      width: auto;
+      height: 36px;
+      padding: 3px 8px;
+      background: #ffffff;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(34, 197, 94, 0.35);
+    }
+    .brand-mark-img img {
+      height: 100%;
+      width: auto;
+      max-width: 145px;
+      object-fit: contain;
+      display: block;
+    }
+    .brand-name {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #f8fafc;
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .pill-orders {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--bg-elevated);
+      color: var(--ink);
+      border: 1px solid var(--hairline-strong);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .dot-live {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.22);
+    }
+
+    .shell {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 20px 18px 64px;
+    }
+
+    .search-box {
+      background: var(--bg-card);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-md);
+      padding: 8px 12px 8px 14px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .search-box:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-ring);
+    }
+    .search-icon {
+      width: 18px;
+      height: 18px;
+      color: var(--ink-tertiary);
+      flex-shrink: 0;
+    }
+    .search-box input {
+      flex: 1;
+      min-width: 180px;
+      border: none;
+      padding: 8px 4px;
+      font-size: 14.5px;
+      background: transparent;
+      color: var(--ink);
+      outline: none;
+    }
+    .search-box input::placeholder { color: var(--ink-tertiary); }
+
+    .status-block {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .st-pill {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 14px 16px;
+      border-radius: var(--r-md);
+      border: 1px solid var(--hairline);
+      background: var(--bg-card);
+      color: var(--ink-secondary);
+      box-shadow: var(--shadow-sm);
+      transition: all 0.18s ease;
+    }
+    .st-pill:hover {
+      border-color: var(--hairline-strong);
+      background: var(--bg-elevated);
+      transform: translateY(-2px);
+    }
+    .st-pill.active {
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.18) 0%, rgba(22, 163, 74, 0.12) 100%);
+      border-color: var(--accent);
+      color: #f8fafc;
+      box-shadow: 0 8px 20px rgba(34, 197, 94, 0.12);
+    }
+    .st-val {
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      color: #f8fafc;
+    }
+    .st-pill.active .st-val { color: var(--accent-bright); }
+    .st-lbl {
+      font-size: 11.5px;
+      font-weight: 600;
+      margin-top: 4px;
+      white-space: nowrap;
+      opacity: 0.9;
+    }
+    .st-ok:not(.active) .st-val { color: var(--ok); }
+    .st-warn:not(.active) .st-val { color: var(--warn); }
+    .st-crit:not(.active) .st-val { color: var(--crit); }
+
+    .tiles-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .tile {
+      background: var(--bg-card);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-lg);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      gap: 16px;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+      position: relative;
+      color: var(--ink);
+    }
+    .tile:hover {
+      transform: translateY(-3px);
+      background: var(--bg-elevated);
+      box-shadow: var(--shadow-hover);
+      border-color: rgba(34, 197, 94, 0.45);
+    }
+    .tile-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .tile-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: var(--accent-bright);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(34, 197, 94, 0.18);
+      transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease;
+    }
+    .tile:hover .tile-icon {
+      background: var(--accent);
+      color: #052e16;
+      transform: scale(1.04);
+    }
+    .tile-icon svg { width: 22px; height: 22px; }
+    .tile-count {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--bg-grouped);
+      color: var(--ink-secondary);
+      border: 1px solid var(--hairline);
+      font-variant-numeric: tabular-nums;
+    }
+    .tile-title {
+      font-size: 16.5px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: #f8fafc;
+    }
+    .tile-sub {
+      font-size: 13px;
+      color: var(--ink-secondary);
+      margin-top: 4px;
+      line-height: 1.45;
+    }
+
+    .quick-results {
+      background: var(--bg-card);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-md);
+      padding: 14px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 18px;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .sub-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .sub-header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .sub-title {
+      font-size: 21px;
+      font-weight: 800;
+      color: #f8fafc;
+      letter-spacing: -0.02em;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--r-sm);
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid var(--hairline-strong);
+      background: var(--bg-elevated);
+      color: var(--ink);
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--bg-grouped); border-color: rgba(255, 255, 255, 0.22); }
+    .btn-sm { padding: 6px 12px; font-size: 12.5px; border-radius: var(--r-sm); }
+    .btn-primary {
+      background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+      color: #052e16;
+      border-color: #22c55e;
+      font-weight: 700;
+    }
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #4ade80 0%, #22c55e 100%);
+      border-color: #4ade80;
+    }
+    .btn-soft {
+      background: var(--accent-soft);
+      color: var(--accent-bright);
+      border-color: rgba(34, 197, 94, 0.25);
+    }
+    .btn-soft:hover { background: rgba(34, 197, 94, 0.2); }
+    .btn-amber {
+      background: var(--warn-bg);
+      color: var(--warn);
+      border-color: rgba(245, 158, 11, 0.3);
+    }
+    .btn-red {
+      background: transparent;
+      color: var(--crit);
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+    .btn-red:hover { background: var(--crit-bg); }
+
+    .field-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+      margin-bottom: 5px;
+    }
+    .input, .select, .textarea {
+      width: 100%;
+      border: 1px solid var(--hairline-strong);
+      border-radius: var(--r-sm);
+      padding: 9px 12px;
+      font-size: 13.5px;
+      color: var(--ink);
+      background: var(--bg-app);
+      outline: none;
+      color-scheme: dark;
+    }
+    .input-inline {
+      width: 100%;
+      min-width: 110px;
+      border: 1px solid var(--accent);
+      border-radius: 6px;
+      padding: 4px 6px;
+      font-size: 12px;
+      background: var(--bg-app);
+      color: var(--ink);
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      background: #0c0e12;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-ring);
+    }
+
+    .filter-bar {
+      background: var(--bg-card);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-md);
+      padding: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      align-items: center;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+    .filter-bar .input, .filter-bar .select { width: auto; }
+    .date-filter-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-app);
+      border: 1px solid var(--hairline-strong);
+      border-radius: var(--r-sm);
+      padding: 3px 8px 3px 10px;
+    }
+    .date-filter-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--ink-tertiary);
+      letter-spacing: 0.03em;
+    }
+    .date-filter-wrap input[type="date"] {
+      border: none;
+      background: transparent;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      padding: 5px 2px;
+      outline: none;
+      color-scheme: dark;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-md);
+      box-shadow: var(--shadow-card);
+    }
+    .card-pad { padding: 18px; }
+    .list-stack { display: flex; flex-direction: column; gap: 10px; }
+
+    .report-meta { display: flex; flex-direction: column; gap: 2px; }
+    .report-title { font-size: 16.5px; font-weight: 700; letter-spacing: -0.015em; color: #f8fafc; }
+    .report-sub { font-size: 12.5px; color: var(--ink-secondary); }
+    .report-period { font-size: 12px; color: var(--ink-tertiary); }
+
+    .report-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .report-kpi {
+      background: var(--bg-elevated);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-md);
+      padding: 12px 14px;
+    }
+    .report-kpi.highlight {
+      background: var(--accent-soft);
+      border-color: rgba(34, 197, 94, 0.3);
+    }
+    .report-kpi-lbl { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--ink-secondary); }
+    .report-kpi-val { font-size: 19px; font-weight: 800; color: #f8fafc; margin-top: 3px; font-variant-numeric: tabular-nums; }
+    .report-kpi.highlight .report-kpi-val { color: var(--accent-bright); }
+
+    .seg-control {
+      display: inline-flex;
+      padding: 3px;
+      background: var(--bg-app);
+      border: 1px solid var(--hairline);
+      border-radius: 10px;
+      gap: 3px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      padding: 6px 14px;
+      border-radius: 7.5px;
+      font-size: 12.5px;
+      font-weight: 600;
+      transition: all 0.14s ease;
+    }
+    .seg-btn.active {
+      background: var(--bg-grouped);
+      color: var(--accent-bright);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+    }
+
+    .order-card {
+      background: var(--bg-card);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-md);
+      padding: 14px 16px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s, background 0.15s;
+    }
+    .order-card:hover {
+      border-color: rgba(34, 197, 94, 0.45);
+      background: var(--bg-elevated);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-card);
+    }
+    .order-main { display: flex; gap: 12px; align-items: flex-start; flex: 1; min-width: 0; }
+    .order-avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1px solid var(--hairline-strong);
+      background: var(--bg-grouped);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-bright);
+      font-weight: 800;
+      font-size: 13px;
+    }
+    .order-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .order-owner { font-size: 15px; font-weight: 700; color: #f8fafc; }
+    .order-model { font-size: 12.5px; color: var(--ink-secondary); margin-top: 2px; }
+    .order-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .order-right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0; }
+
+    .os-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 7px;
+      background: var(--bg-grouped);
+      color: #f8fafc;
+      border: 1px solid var(--hairline-strong);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .plate {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 7px;
+      overflow: hidden;
+      background: #f8fafc;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      min-width: 92px;
+      line-height: 1;
+    }
+    .plate-top {
+      width: 100%;
+      background: #1d4ed8;
+      color: #fff;
+      font-size: 7px;
+      font-weight: 700;
+      text-align: center;
+      padding: 2px 4px;
+      letter-spacing: 0.14em;
+    }
+    .plate-code { padding: 4px 8px; font-size: 12.5px; font-weight: 800; color: #0f172a; letter-spacing: 0.04em; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .b-green { background: var(--ok-bg); color: var(--ok); border: 1px solid rgba(34, 197, 94, 0.2); }
+    .b-amber { background: var(--warn-bg); color: var(--warn); border: 1px solid rgba(245, 158, 11, 0.2); }
+    .b-red { background: var(--crit-bg); color: var(--crit); border: 1px solid rgba(239, 68, 68, 0.2); }
+    .b-blue { background: var(--info-bg); color: var(--info); border: 1px solid rgba(59, 130, 246, 0.2); }
+    .b-slate { background: var(--bg-grouped); color: var(--ink-secondary); border: 1px solid var(--hairline); }
+
+    .prog-track { width: 100%; max-width: 320px; height: 6px; background: var(--bg-grouped); border-radius: 999px; overflow: hidden; margin-top: 8px; }
+    .prog-fill { height: 100%; border-radius: 999px; }
+    .pf-ok { background: #22c55e; }
+    .pf-warn { background: #f59e0b; }
+    .pf-crit { background: #ef4444; }
+
+    .photo-row-card {
+      background: var(--bg-card);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-md);
+      padding: 12px;
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      box-shadow: var(--shadow-sm);
+    }
+    .photo-square {
+      width: 96px;
+      height: 96px;
+      border-radius: 12px;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1px solid var(--hairline-strong);
+      background: var(--bg-grouped);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-bright);
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .photo-square img { width: 100%; height: 100%; object-fit: cover; }
+    .photo-row-info { flex: 1; min-width: 0; }
+
+    .folders-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .folder-card {
+      padding: 12px 14px;
+      text-align: left;
+      background: var(--bg-card);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-md);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      color: var(--ink);
+      transition: all 0.14s ease;
+    }
+    .folder-card:hover, .folder-card.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-bright);
+    }
+
+    .data-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .data-cell { background: var(--bg-elevated); border: 1px solid var(--hairline); border-radius: var(--r-sm); padding: 10px 12px; }
+    .data-cell.span-2 { grid-column: span 2; }
+    .data-cell.span-3 { grid-column: span 3; }
+    .data-label { font-size: 10.5px; font-weight: 700; text-transform: uppercase; color: var(--ink-secondary); letter-spacing: 0.04em; }
+    .data-val { font-size: 13px; font-weight: 600; color: #f8fafc; margin-top: 3px; word-break: break-word; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
+
+    .new-os-section {
+      background: var(--bg-card);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+    .new-os-section-title { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent-bright); }
+    .new-os-row-ident { display: grid; grid-template-columns: 135px 1fr; gap: 12px; }
+    .new-os-row-type { display: grid; grid-template-columns: 1fr 190px; gap: 12px; align-items: end; }
+    .new-os-row-vehicle { display: grid; grid-template-columns: 145px 1fr 210px; gap: 12px; }
+    .new-os-row-ops { display: grid; grid-template-columns: 135px 155px 1fr 125px; gap: 12px; align-items: start; }
+
+    .stock-hint {
+      margin-top: 5px;
+      font-size: 11.5px;
+      color: var(--ink-tertiary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .stock-hint.ok { color: var(--ok); font-weight: 600; }
+    .stock-hint.warn { color: var(--warn); font-weight: 600; }
+    .stock-hint.none { color: var(--ink-tertiary); font-style: italic; }
+
+    .autocomplete-wrap { position: relative; }
+    .autocomplete-list {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 4px);
+      z-index: 90;
+      max-height: 240px;
+      overflow-y: auto;
+      background: var(--bg-elevated);
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+      list-style: none;
+      padding: 4px;
+    }
+    .autocomplete-item {
+      padding: 8px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--ink);
+    }
+    .autocomplete-item:hover, .autocomplete-item.active {
+      background: var(--accent-soft);
+      color: var(--accent-bright);
+    }
+    .autocomplete-item small { opacity: 0.8; font-size: 11px; }
+
+    .stock-grid-form {
+      display: grid;
+      grid-template-columns: 110px 1.3fr 125px 78px 85px 85px 115px 1fr auto;
+      gap: 8px;
+      align-items: end;
+    }
+    .os-status-pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      border: 1px solid var(--hairline-strong);
+      background: var(--bg-elevated);
+      color: var(--ink);
+    }
+    .os-status-pill.done {
+      background: var(--ok-bg);
+      color: var(--ok);
+      border-color: rgba(34, 197, 94, 0.35);
+    }
+
+    .table-wrap { overflow-x: auto; max-height: 360px; overflow-y: auto; border: 1px solid var(--hairline-strong); border-radius: var(--r-sm); }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #11151b;
+      color: #cbd5e1;
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 10px 10px;
+      text-align: left;
+      border-bottom: 1px solid rgba(34, 197, 94, 0.45);
+    }
+    td { padding: 8px 10px; border-bottom: 1px solid var(--hairline); vertical-align: top; font-size: 12px; color: var(--ink); }
+    tbody tr:nth-child(even) { background: rgba(255, 255, 255, 0.02); }
+    tbody tr:hover { background: rgba(34, 197, 94, 0.05); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 70;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--bg-card);
+      border: 1px solid var(--hairline-strong);
+      border-radius: var(--r-xl);
+      width: 100%;
+      max-width: 940px;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: var(--shadow-modal);
+    }
+    .modal-head {
+      background: var(--bg-card);
+      color: #f8fafc;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .modal-close {
+      background: var(--bg-grouped);
+      border: 1px solid var(--hairline);
+      color: var(--ink-secondary);
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      font-size: 19px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .modal-close:hover { background: var(--bg-elevated); color: #fff; }
+
+    .modal-tabs-wrap { padding: 10px 20px; background: var(--bg-elevated); border-bottom: 1px solid var(--hairline); flex-shrink: 0; }
+    .modal-tabs {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 3px;
+      background: var(--bg-app);
+      border: 1px solid var(--hairline);
+      border-radius: 11px;
+    }
+    .mtab {
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      padding: 6px 13px;
+      border-radius: 8.5px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .mtab.active { background: var(--bg-grouped); color: var(--accent-bright); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4); }
+
+    .modal-body { padding: 18px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; flex: 1; background: var(--bg-app); }
+    .modal-foot {
+      padding: 12px 20px;
+      background: var(--bg-card);
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+    .modal-foot-group { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .insp-sheet { display: flex; flex-direction: column; gap: 14px; }
+    .insp-card {
+      background: var(--bg-card);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .insp-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .insp-metrics-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .insp-add-grid { display: grid; grid-template-columns: 145px 82px 1fr 115px auto; gap: 10px; align-items: start; }
+
+    .items-list { display: flex; flex-direction: column; gap: 8px; }
+    .item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: var(--r-sm);
+      background: var(--bg-elevated);
+      border: 1px solid var(--hairline);
+    }
+    .item-qty {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--bg-grouped);
+      color: var(--ink);
+    }
+
+    .summary-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 14px;
+      padding: 11px 14px;
+      border-radius: var(--r-sm);
+      background: var(--bg-elevated);
+      border: 1px solid var(--hairline);
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+    }
+    .summary-strip strong { color: #f8fafc; font-weight: 700; }
+
+    .insp-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-md);
+      background: var(--bg-card);
+      flex-wrap: wrap;
+    }
+    .insp-opts { display: flex; gap: 6px; }
+    .insp-opt {
+      padding: 5px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--hairline-strong);
+      background: var(--bg-elevated);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+    .insp-opt.ok.active { background: var(--ok-bg); color: var(--ok); border-color: rgba(34, 197, 94, 0.4); }
+    .insp-opt.warn.active { background: var(--warn-bg); color: var(--warn); border-color: rgba(245, 158, 11, 0.4); }
+    .insp-opt.crit.active { background: var(--crit-bg); color: var(--crit); border-color: rgba(239, 68, 68, 0.4); }
+
+    .svg-box { background: var(--bg-card); border: 1px solid var(--hairline); border-radius: var(--r-lg); padding: 14px; text-align: center; }
+    .svg-node { cursor: pointer; }
+    .pdf-frame { width: 100%; height: 460px; border: 1px solid var(--hairline); border-radius: var(--r-md); background: var(--bg-elevated); }
+    .photo-preview { width: 100%; max-height: 320px; object-fit: cover; border-radius: var(--r-md); border: 1px solid var(--hairline); }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 95;
+      background: #1c2028;
+      color: #f8fafc;
+      border: 1px solid var(--accent);
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-modal);
+      display: none;
+    }
+    .toast.show { display: block; animation: fadeIn 0.2s ease; }
+
+    .report-charts-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .chart-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-md);
+      padding: 12px 14px;
+    }
+    .chart-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .chart-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-secondary); }
+    .chart-sub { font-size: 11px; color: var(--ink-tertiary); }
+    .chart-svg { width: 100%; height: 170px; display: block; overflow: visible; }
+    .chart-legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; font-size: 11px; color: var(--ink-secondary); }
+    .chart-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+
+    .print-header-banner { display: none; }
+
+    @media print {
+      @page { size: A4 portrait; margin: 12mm; }
+      .topbar, .sub-header, .filter-bar, #ordensSummary, #ordensList, #reportControlsRow .seg-control, #reportControlsRow select, #reportControlsRow button, .toast, .modal-backdrop {
+        display: none !important;
+      }
+      body { background: #fff !important; color: #0f172a !important; }
+      .shell { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
+      #view-ordens { display: block !important; }
+      .card, .chart-card, .report-kpi { background: #fff !important; color: #0f172a !important; border-color: #cbd5e1 !important; box-shadow: none !important; }
+      th { background: #0f172a !important; color: #fff !important; }
+      td { color: #0f172a !important; border-color: #cbd5e1 !important; }
+      .print-header-banner {
+        display: flex !important;
+        justify-content: space-between;
+        align-items: flex-end;
+        border-bottom: 2px solid #16a34a;
+        padding-bottom: 10px;
+        margin-bottom: 14px;
+      }
+    }
+
+    @media (max-width: 980px) {
+      .tiles-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .stock-grid-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .report-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 820px) {
+      .report-charts-grid { grid-template-columns: 1fr; }
+      .status-block { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .folders-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .data-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .data-cell.span-3 { grid-column: span 2; }
+      .insp-metrics-grid, .insp-add-grid { grid-template-columns: 1fr 1fr; }
+      .new-os-row-vehicle, .new-os-row-ops { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .tiles-grid, .report-kpi-grid { grid-template-columns: 1fr; gap: 10px; }
+      .status-block { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .folders-grid { grid-template-columns: 1fr; }
+      .order-card { flex-direction: column; }
+      .order-right { width: 100%; flex-direction: row; align-items: center; justify-content: space-between; }
+      .insp-metrics-grid, .insp-add-grid, .new-os-row-ident, .new-os-row-type { grid-template-columns: 1fr; }
+      .modal-foot { flex-direction: column; align-items: stretch; }
+      .modal-foot-group { justify-content: flex-end; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" id="brandHomeBtn" title="Ir para o início">
+        <div class="brand-mark brand-mark-img">
+          <img src="data:image/png;base64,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rmWayp49e7j//vu58847efHFFwE4++yz+fCHP8x73vMexo8fD8CWLVu46667eOCBB9gUNJ9zzjmHr371q4wePZr/+df/k8OHDnPF5ZfT1NTEpk2bOO2001i8eDEPPvggr776KjfeeCPbtm3jK1/5Ctdddx0rVqzgtddeY+HChQA89dRTnHnmmfT19bFmzRrOPfdcOjs7Wb16Neeeey5aa77yla/w/PPP17Wno0HjWOZOFm6gta6T3+eddx5/+7d/y+zZs/n617/O3/3d39WBMQOekUB3rDCHcrlMkiREcUTL6NGcccYZXHPNNVx66aUUi0Wcc7z++uv87Gc/4yc/+QmbN29mwoQJXHLJJVx//fWcddZZNDc3HxE2cPS9jmtH706L/r0H8P+Xlnmh4jiuS+DBwUF++tOf8sMf/pA1a9YwMDDABRdcwE033cSFF17IuHHjANi5cye33XYb99xzD9u3byfSEaVCgZbmUezbs5eHHniQyy67jPdedgW9fb0sOWkJzc3N5HI5mpqa6O7u5u6772b9+vVcdtllzJ8/n6uvvprTTjutrhHkcjlqtVrdTMsOYKb9ZGMvFAp1gMlMnOz54EggAhDnEAClwDlM6Adg7dq13HPPPXz2s5/l+uuvp6Ojg9tuu41yuVwHOuccDtAiCGADqDkR0jQln89TLBSo1mq8deAgd9xxByv/9X5OXXYq199wA1dddRWLFi1i0aJFXHvttfzwhz/kzjvv5Pbbb+fRRx/l/e9/P5/4xCc45ZRT6sCXjX/kz6O5vOPtN9+Oa0bvQss2eJIkaK3RWrN3716++93vcsstt9DZ2UmpVOLKK6/k5ptvZvbs2YA3eR544AG+8pWvsGrVKqrVKq2treAckdaA1wy01kyfPp2FCxfinGPfvn0MDAxQqVQolUoUi0U2bNhAX18fp556KvPmzcM5R29vL4ODg8yYMYMPfehDVKtVfvCDH7B161a2bdvGvn37mDZtGsuWLaOlpaXOTx08eJA4jjHGABxxiI/WLJxzKEAA51/ABiCrVCq0t7dz880387u/+7vs27ePL3zhC9x///3kcrl6v6IUEkAJ57w2FIIvc7kcLS0tjB49mrFjxzK5vZ1SqQGHo3VsKxdceCHLly+nVCoB3tS79957+Yd/+Adeeukloihi8eLF/PEf/zHvfe97KRaLb9P04NhhFcfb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vPjii4wePZqlS5fW+SLwBPa3v/1t9u7dizGGuXPnct111zF37tx6GEYGyse1o3enHQej30I7OtYGhk0hay3t7e38wR/8AVEU8Z3vfIeDBw9y22230d/fz5/92Z8xY8YM8vk8H/7whznzzDNZv349t9xyC1u3bqWlpYWBgQG+9KUv0dPTA8Cf/dmf8dGPfhSA7du38+yzz9LW1sa1117LTTfdxLRp0+jt7aWnp6eePb9hwwa+/e1vc9999zF//ny+8IUvMHnyZN588026u7rJF/O0jh1LrVbjueee484772T16tV0dHTQ29tLY2MjDQ0NzJ49m3nz5lEqlThw4AAHDxykt6enbuZkvFVm+kRRhHGW/v5+ABobGxER7rvvPl577TUOHDjAju3bGd3SwuTJk5k/fx4NDY00NTWxYsUK5s2bx8qVK3nxxRf5+Mc/zvLly7nvvnv52te+xiuvrOXkk0/mL//yLzn//PMZO66NpqYmhoaGSNMU8ALh5z//OV/+8pdZtWoVIsLixYv5wz/8Qy6//HKKxWIdiI6D0LvbjoPRb6mN3MgjPWmZ1jB58mRuvvlmTjzxRG655RZef/11vve977F9+3Y++clPcsEFF9Da2sqCRQtpam5i2/ZtlCtldu3cVa9T5DPexx3h9h7TOpq2cWP50A3X81//682MHj2Gb33rW3zta19jz549zJs3jy984Qt84KoraW1tpauri1q1igJGt47hzd27ueOOO1j76jrOO+9c/vN//kM+9alPMa6tjf/yX/5rnQyP45jlpy9n/LjxKKVob59EsVhix/bt3HnnnTz80EN09/Qwf/58LrzwQmbPns3o0aMREQaGyuzYsYPnnnuW559/nkqlxgknTOWqq65mYGCAW2/9Hlu2bOaGGz7Epz/9GaJIs2PHDl544UXuv38l+/d38N73XsHppy9ny5ZtfPWr3+DZZ5+lUCgyffoMpk6dRrlSZfWq1Rw6dIgLL7yQ+fPns23bNr73ve9xxx138OabbzJ+/Hje97738Xu/93ssWbKkHpIwcv2O10Z699pxMHoX2shoZuAI/uimm27iggsu4Oc//zl33XUXTz/9NC+99BJnnnkm119/PZdddhknTJ3K//PFL3LNtddy989+xsMPP8KWzZvrXEoWCe2cQxBE8BUVG0p1F7/WmkKhQFNTU31cmXYzNDRUd8tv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" alt="Lima Citros" />
+        </div>
+        <div class="brand-name">Lima Citros</div>
+      </div>
+      <div class="top-actions">
+        <button class="btn btn-sm btn-primary" id="topNewOsBtn">+ Nova OS</button>
+        <span class="pill-orders">
+          <span class="dot-live"></span>
+          <span id="activeOsText">0 OS</span>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section id="view-home" class="view active">
+      <div class="search-box">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="globalSearchInput" placeholder="Buscar OS, placa, apelido, RENAVAM ou chassi..." />
+        <button class="btn btn-sm btn-soft" id="clearSearchBtn" style="display:none;">Limpar</button>
+      </div>
+
+      <div class="status-block" id="statusBlock" aria-label="Status rápido da frota">
+        <button class="st-pill active" data-st="TODOS">
+          <span class="st-val" id="stTodos">0</span>
+          <span class="st-lbl">Todas as OS</span>
+        </button>
+        <button class="st-pill st-ok" data-st="OK">
+          <span class="st-val" id="stOk">0</span>
+          <span class="st-lbl">Em Dia</span>
+        </button>
+        <button class="st-pill st-warn" data-st="PROX">
+          <span class="st-val" id="stProx">0</span>
+          <span class="st-lbl">Próx. Troca</span>
+        </button>
+        <button class="st-pill st-crit" data-st="ATRASO">
+          <span class="st-val" id="stAtraso">0</span>
+          <span class="st-lbl">Atrasados</span>
+        </button>
+        <button class="st-pill st-warn" data-st="PECAS">
+          <span class="st-val" id="stPecas">0</span>
+          <span class="st-lbl">Peças Pend.</span>
+        </button>
+        <button class="st-pill st-crit" data-st="CRLV">
+          <span class="st-val" id="stCrlv">0</span>
+          <span class="st-lbl">Alertas CRLV</span>
+        </button>
+      </div>
+
+      <div id="homeSearchResults" class="quick-results" style="display:none;"></div>
+
+      <section class="tiles-grid" aria-label="Menu principal">
+        <button class="tile" data-screen="ordens">
+          <div class="tile-top">
+            <div class="tile-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+            </div>
+            <span class="tile-count" id="tileOrdensCount">0 OS</span>
+          </div>
+          <div>
+            <div class="tile-title">Ordens de Serviço</div>
+            <div class="tile-sub">Criar, acompanhar OS e gerar relatórios</div>
+          </div>
+        </button>
+
+        <button class="tile" data-screen="pecas">
+          <div class="tile-top">
+            <div class="tile-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+            </div>
+            <span class="tile-count" id="tilePecasCount">0 pend.</span>
+          </div>
+          <div>
+            <div class="tile-title">Peças</div>
+            <div class="tile-sub">Itens, valores e pendências vinculadas às OS</div>
+          </div>
+        </button>
+
+        <button class="tile" data-screen="estoque">
+          <div class="tile-top">
+            <div class="tile-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            </div>
+            <span class="tile-count" id="tileEstoqueCount">0 SKUs</span>
+          </div>
+          <div>
+            <div class="tile-title">Estoque</div>
+            <div class="tile-sub">Saldos, especificações, preços e reservas</div>
+          </div>
+        </button>
+
+        <button class="tile" data-screen="revisao">
+          <div class="tile-top">
+            <div class="tile-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </div>
+            <span class="tile-count" id="tileRevisaoCount">0 ref.</span>
+          </div>
+          <div>
+            <div class="tile-title">Revisão</div>
+            <div class="tile-sub">Referências de filtros, óleo e intervalos de KM</div>
+          </div>
+        </button>
+
+        <button class="tile" data-screen="fotos">
+          <div class="tile-top">
+            <div class="tile-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            </div>
+            <span class="tile-count" id="tileFotosCount">0 fotos</span>
+          </div>
+          <div>
+            <div class="tile-title">Fotos</div>
+            <div class="tile-sub">Câmera, galeria da frota e backup</div>
+          </div>
+        </button>
+
+        <button class="tile" data-screen="crlve">
+          <div class="tile-top">
+            <div class="tile-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            </div>
+            <span class="tile-count">13 pastas · 46 veículos</span>
+          </div>
+          <div>
+            <div class="tile-title">CRLV-e</div>
+            <div class="tile-sub">Pastas, dados completos dos veículos e PDF</div>
+          </div>
+        </button>
+      </section>
+    </section>
+
+    <section id="view-ordens" class="view">
+      <div class="sub-header">
+        <div class="sub-header-left">
+          <button class="btn btn-sm btn-soft" data-screen="home">← Início</button>
+          <div class="sub-title">Ordens de Serviço</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-sm" id="exportCsvBtn">Exportar CSV</button>
+          <button class="btn btn-sm btn-primary" id="ordensNewOsBtn">+ Nova OS</button>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <input type="text" class="input" id="ordensSearchInput" style="flex:1;min-width:190px;" placeholder="Filtrar OS, peça, placa, apelido ou proprietário..." />
+        <select class="select" id="ordensTypeFilter">
+          <option value="TODOS">Tipo: Todos</option>
+          <option value="preventiva">Preventiva</option>
+          <option value="corretiva">Corretiva</option>
+          <option value="pecas">Peças</option>
+        </select>
+        <select class="select" id="ordensStatusFilter">
+          <option value="TODOS">Status: Todos</option>
+          <option value="CONCLUIDA">Concluídas</option>
+          <option value="ABERTA">Abertas</option>
+          <option value="OK">Em Dia</option>
+          <option value="PROX">Próx. Troca</option>
+          <option value="ATRASO">Atrasados</option>
+          <option value="PECAS">Peças Pendentes</option>
+          <option value="CRLV">Alertas CRLV</option>
+        </select>
+        <div class="date-filter-wrap">
+          <span class="date-filter-label">De</span>
+          <input type="date" id="ordensDateFrom" aria-label="Data inicial" />
+        </div>
+        <div class="date-filter-wrap">
+          <span class="date-filter-label">Até</span>
+          <input type="date" id="ordensDateTo" aria-label="Data final" />
+        </div>
+        <button class="btn btn-sm" id="clearDateBtn">Limpar Datas</button>
+        <button class="btn btn-sm" id="sortBtn">OS ↑</button>
+      </div>
+
+      <div class="card card-pad" style="margin-bottom:14px;" id="formalReportCard">
+        <div class="print-header-banner" id="printHeaderBanner">
+          <div>
+            <div style="font-size:11px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#14532d;">Lima Citros</div>
+            <div style="font-size:20px;font-weight:800;color:#0f172a;margin-top:2px;">Relatório de Ordens de Serviço</div>
+            <div id="printMetaLine" style="font-size:12px;color:#475569;margin-top:2px;">Período: início até hoje · Situação: OS concluídas</div>
+          </div>
+          <div style="text-align:right;font-size:11.5px;color:#475569;">
+            <div>Emitido em: <strong id="printIssuedAt">-</strong></div>
+            <div id="printFilterLine" style="margin-top:2px;">Filtro: Todos</div>
+          </div>
+        </div>
+        <div id="reportControlsRow" style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+          <div class="report-meta">
+            <h3 class="report-title">Relatório de OS</h3>
+            <p class="report-sub" id="reportScopeLabel">Relação considera: OS concluídas</p>
+            <p class="report-period" id="reportPeriodLabel">Período: início até hoje</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <div class="seg-control">
+              <button class="seg-btn active" id="tabRepOrders">Relação das OS</button>
+              <button class="seg-btn" id="tabRepVehicles">Gasto por Veículo</button>
+            </div>
+            <select class="select" id="reportStatusFilter" style="min-width:165px;">
+              <option value="CONCLUIDA">Situação: Concluídas</option>
+              <option value="TODOS">Situação: Todas as OS</option>
+              <option value="ABERTA">Situação: Abertas</option>
+            </select>
+            <select class="select" id="reportVehicleFilter" style="min-width:195px;">
+              <option value="TODOS">Veículo: Todos</option>
+            </select>
+            <button class="btn btn-sm btn-soft" id="printReportBtn">Imprimir</button>
+          </div>
+        </div>
+
+        <div class="report-kpi-grid">
+          <div class="report-kpi">
+            <div class="report-kpi-lbl" id="repCountLabel">OS Concluídas</div>
+            <div class="report-kpi-val" id="repDoneCount">0</div>
+          </div>
+          <div class="report-kpi">
+            <div class="report-kpi-lbl">Qtd. de Peças</div>
+            <div class="report-kpi-val" id="repPartsQty">0 un.</div>
+          </div>
+          <div class="report-kpi highlight">
+            <div class="report-kpi-lbl">Total em Peças</div>
+            <div class="report-kpi-val" id="repPartsSpent">R$ 0,00</div>
+          </div>
+          <div class="report-kpi">
+            <div class="report-kpi-lbl">Total Geral</div>
+            <div class="report-kpi-val" id="repGrandTotal">R$ 0,00</div>
+          </div>
+        </div>
+
+        <div class="report-charts-grid" id="reportChartsGrid">
+          <div class="chart-card">
+            <div class="chart-head">
+              <span class="chart-title">Evolução de Gastos no Período</span>
+              <span class="chart-sub" id="chartTimelineSub">Linha / Área por data</span>
+            </div>
+            <svg class="chart-svg" id="chartTimelineSvg" viewBox="0 0 540 175"></svg>
+            <div class="chart-legend">
+              <span><i style="background:#166534;"></i>Total OS</span>
+              <span><i style="background:#1d4ed8;"></i>Peças</span>
+            </div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-head">
+              <span class="chart-title">Gasto por Veículo (Ranking)</span>
+              <span class="chart-sub" id="chartVehiclesSub">Barras horizontais</span>
+            </div>
+            <svg class="chart-svg" id="chartVehiclesSvg" viewBox="0 0 380 175"></svg>
+            <div class="chart-legend">
+              <span><i style="background:#15803d;"></i>Preventiva</span>
+              <span><i style="background:#d97706;"></i>Corretiva</span>
+              <span><i style="background:#1d4ed8;"></i>Peças</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="reportOrdersWrap" class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>OS</th>
+                <th>Data</th>
+                <th>Situação</th>
+                <th>Veículo / Placa</th>
+                <th>Peças / Itens (Unit. · Subtotal)</th>
+                <th>Total Peças</th>
+                <th>Total OS</th>
+              </tr>
+            </thead>
+            <tbody id="reportOrdersBody"></tbody>
+          </table>
+        </div>
+
+        <div id="reportVehiclesWrap" class="table-wrap" style="display:none;">
+          <table>
+            <thead>
+              <tr>
+                <th>Veículo</th>
+                <th>Placa</th>
+                <th>Qtd. OS</th>
+                <th>Preventiva</th>
+                <th>Corretiva</th>
+                <th>Peças</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody id="reportVehiclesBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="ordensSummary" style="font-size:12.5px;color:var(--ink-secondary);font-weight:600;margin-bottom:10px;"></div>
+      <div id="ordensList" class="list-stack"></div>
+    </section>
+
+    <section id="view-pecas" class="view">
+      <div class="sub-header">
+        <div class="sub-header-left">
+          <button class="btn btn-sm btn-soft" data-screen="home">← Início</button>
+          <div class="sub-title">Peças</div>
+        </div>
+        <span class="badge b-amber" id="pecasPendingBadge">0 pendente(s)</span>
+      </div>
+
+      <div class="filter-bar">
+        <select class="select" id="pecasVehicleFilter" style="flex:1;min-width:230px;"></select>
+        <input type="text" class="input" id="pecasSearchInput" style="flex:1;min-width:190px;" placeholder="Filtrar peça, OS, placa, apelido ou pasta..." />
+        <button class="btn btn-sm btn-soft" id="clearPecasBtn">Limpar</button>
+      </div>
+
+      <div class="card card-pad">
+        <h3 style="font-size:15.5px;font-weight:700;margin-bottom:4px;">Peças / Materiais Pendentes</h3>
+        <p style="font-size:12.5px;color:var(--ink-secondary);margin-bottom:12px;">Itens vinculados às OSs criadas sobre o banco do CRLV-e.</p>
+        <div id="pendingPartsBoard" class="list-stack"></div>
+      </div>
+    </section>
+
+    <section id="view-estoque" class="view">
+      <div class="sub-header">
+        <div class="sub-header-left">
+          <button class="btn btn-sm btn-soft" data-screen="home">← Início</button>
+          <div class="sub-title">Estoque</div>
+        </div>
+        <span class="badge b-green" id="estoqueResumoBadge">0 SKUs · 0 reserv.</span>
+      </div>
+
+      <div class="card card-pad" style="margin-bottom:14px;">
+        <div class="stock-grid-form">
+          <div><label class="field-label">Código/SKU</label><input class="input mono" id="stkCode" placeholder="CM-810" /></div>
+          <div><label class="field-label">Peça / Descrição</label><input class="input" id="stkName" placeholder="Conexão de mangueira" /></div>
+          <div><label class="field-label">Modelo / Spec</label><input class="input" id="stkSpec" placeholder="8 para 10" /></div>
+          <div><label class="field-label">Un.</label><select class="select" id="stkUnit"><option>UN</option><option>L</option><option>CX</option><option>JG</option></select></div>
+          <div><label class="field-label">Saldo</label><input type="number" min="0" class="input mono" id="stkQty" value="0" /></div>
+          <div><label class="field-label">Mínimo</label><input type="number" min="0" class="input mono" id="stkMin" value="1" /></div>
+          <div><label class="field-label">Valor Unit. (R$)</label><input type="number" min="0" step="0.01" class="input mono" id="stkPrice" value="0.00" /></div>
+          <div><label class="field-label">Local</label><input class="input" id="stkLoc" placeholder="Prat. B2" /></div>
+          <button class="btn btn-primary" id="addStockBtn">+ Salvar</button>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <input type="text" class="input" id="estoqueSearchInput" style="flex:1;min-width:220px;" placeholder="Buscar por código, peça, 8 para 8, 8 para 10 ou local..." />
+      </div>
+
+      <div class="card card-pad">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>SKU</th>
+                <th>Peça</th>
+                <th>Especificação</th>
+                <th>Saldo</th>
+                <th>Reservado</th>
+                <th>Disponível</th>
+                <th>Valor Unit.</th>
+                <th>Local</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="estoqueBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-revisao" class="view">
+      <div class="sub-header">
+        <div class="sub-header-left">
+          <button class="btn btn-sm btn-soft" data-screen="home">← Início</button>
+          <div class="sub-title">Revisão · Catálogo de Referências</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-sm" id="printCatalogBtn">Imprimir Catálogo</button>
+          <button class="btn btn-sm btn-primary" id="addFilterRowBtn">+ Nova Referência</button>
+        </div>
+      </div>
+
+      <div class="filter-bar" style="margin-bottom:12px;">
+        <input type="text" class="input" id="revisaoSearchInput" style="flex:1;min-width:220px;" placeholder="Buscar veículo, código (PEL2002, PEC3022, ARS9840, PSL417), função ou chassi..." />
+        <select class="select" id="revisaoTypeFilter">
+          <option value="TODOS">Tipo Lub.: Todos</option>
+          <option value="Interno (Refil)">Interno (Refil)</option>
+          <option value="Externo (Blindado)">Externo (Blindado)</option>
+          <option value="Kit 3x Externo">Kit 3x Externo</option>
+          <option value="Validar chassi">Validar chassi</option>
+        </select>
+      </div>
+
+      <div class="card card-pad" style="margin-bottom:14px;">
+        <div style="display:grid;grid-template-columns:1.45fr 0.85fr 0.75fr;gap:12px;align-items:stretch;">
+          <div>
+            <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;color:var(--ink-tertiary);margin-bottom:6px;">Códigos &amp; Dimensões (Referência Técnica)</div>
+            <div class="table-wrap" style="max-height:220px;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Código</th>
+                    <th>Descrição</th>
+                    <th>Dimensão (A × ØExt × ØInt × Rosca)</th>
+                  </tr>
+                </thead>
+                <tbody id="tecfilCodesBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="data-cell" style="background:var(--bg-elevated);display:flex;flex-direction:column;justify-content:space-between;">
+            <div>
+              <div class="data-label">Especificações do Item</div>
+              <div id="tecfilSpecTitle" style="font-size:15px;font-weight:800;color:var(--accent);margin-top:4px;">Selecione um código</div>
+              <div id="tecfilSpecBody" style="font-size:12.5px;color:var(--ink-secondary);margin-top:8px;line-height:1.6;"></div>
+            </div>
+            <div style="margin-top:10px;padding:10px;border:1px dashed var(--hairline-strong);border-radius:10px;background:#fff;text-align:center;font-size:11.5px;color:var(--ink-tertiary);">
+              Elemento filtrante · Padrão Oficina Lima Citros
+            </div>
+          </div>
+          <div class="data-cell" style="background:var(--bg-elevated);">
+            <div class="data-label">Nº Original / Similar</div>
+            <div id="tecfilSimilarBody" style="font-size:12.5px;color:var(--ink);margin-top:8px;line-height:1.65;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card card-pad">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <div>
+            <h3 style="font-size:15.5px;font-weight:700;">Aplicação por Veículo / Família (Editável)</h3>
+            <p style="font-size:12.5px;color:var(--ink-secondary);">Clique em um código para inspecionar acima ou clique em <strong>Editar</strong> na linha para alterar os campos do veículo.</p>
+          </div>
+          <span class="badge b-slate" id="revisaoCountBadge">0 veículos</span>
+        </div>
+        <div class="table-wrap" style="max-height:480px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Veículo / Família</th>
+                <th>Óleo / KM</th>
+                <th>Tipo Lub.</th>
+                <th>Lubrificante 1</th>
+                <th>Comb. 1 (Prim.)</th>
+                <th>Comb. 2 (Sec.)</th>
+                <th>Ar 1 (Prim.)</th>
+                <th>Ar 2 (Int.)</th>
+                <th>Desum. / Dir.</th>
+                <th>Obs</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="filterCatalogBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-fotos" class="view">
+      <div class="sub-header">
+        <div class="sub-header-left">
+          <button class="btn btn-sm btn-soft" data-screen="home">← Início</button>
+          <div class="sub-title">Fotos da Frota</div>
+        </div>
+        <span class="badge b-green" id="fotosSavedBadge">0 salva(s)</span>
+      </div>
+
+      <div class="filter-bar">
+        <input type="text" class="input" id="photosSearchInput" style="flex:1;min-width:220px;" placeholder="Pesquisar veículo por placa, apelido, proprietário ou pasta..." />
+      </div>
+
+      <div id="photosList" class="list-stack"></div>
+
+      <div class="card card-pad" style="margin-top:18px;">
+        <div style="font-size:12.5px;font-weight:700;color:var(--ink-secondary);margin-bottom:10px;">Backup e Dados Locais</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button class="btn btn-sm btn-primary" id="exportJsonBtn">Exportar Backup (.json)</button>
+          <button class="btn btn-sm" id="importJsonBtn">Importar Backup (.json)</button>
+          <button class="btn btn-sm btn-amber" id="exportCsvBtn2">Exportar Planilha (.csv)</button>
+          <button class="btn btn-sm btn-red" id="resetDataBtn">Resetar Dados</button>
+        </div>
+        <input type="file" id="importJsonInput" accept="application/json" style="display:none;" />
+      </div>
+    </section>
+
+    <section id="view-crlve" class="view">
+      <div class="sub-header">
+        <div class="sub-header-left">
+          <button class="btn btn-sm btn-soft" data-screen="home">← Início</button>
+          <div class="sub-title">CRLV-e</div>
+        </div>
+        <span class="badge b-slate">13 pastas · 46 veículos</span>
+      </div>
+
+      <div class="folders-grid" id="crlvFoldersGrid"></div>
+
+      <div class="filter-bar">
+        <select class="select" id="crlvFolderSelect" style="min-width:220px;"></select>
+        <select class="select" id="crlvVehicleSelect" style="flex:1;min-width:240px;"></select>
+      </div>
+
+      <div class="card card-pad" id="crlveDetailCard"></div>
+    </section>
+  </main>
+
+  <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none;" />
+  <input type="file" id="galleryInput" accept="image/*" style="display:none;" />
+  <input type="file" id="pdfAttachInput" accept="application/pdf" style="display:none;" />
+
+  <!-- MODAL NOVA ORDEM DE SERVIÇO -->
+  <div class="modal-backdrop" id="newOsModal">
+    <div class="modal" style="max-width:780px;">
+      <div class="modal-head">
+        <div>
+          <div style="font-size:17px;font-weight:700;">Nova Ordem de Serviço</div>
+          <div style="font-size:12px;color:var(--ink-secondary);">Identifique o veículo no CRLV-e e escolha o tipo da OS</div>
+        </div>
+        <button class="modal-close" id="closeNewOsBtn">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="new-os-section">
+          <div class="new-os-section-title">1. Identificação &amp; Tipo</div>
+          <div class="new-os-row-ident">
+            <div>
+              <label class="field-label">Código da OS</label>
+              <input type="text" class="input mono" id="newOsCode" />
+            </div>
+            <div>
+              <label class="field-label">Identificar Veículo (Placa, Apelido, RENAVAM ou Chassi)</label>
+              <input type="text" class="input" id="newOsIdentifyInput" list="crlvIdentifyList" placeholder="Digite placa, apelido, RENAVAM ou chassi..." />
+              <datalist id="crlvIdentifyList"></datalist>
+            </div>
+          </div>
+          <div id="newOsMatchedBanner" style="font-size:12.5px;color:var(--ink-secondary);">
+            Nenhum veículo do CRLV-e identificado ainda.
+          </div>
+
+          <div class="new-os-row-type">
+            <div>
+              <label class="field-label">Tipo da OS</label>
+              <select class="select" id="newOsType">
+                <option value="preventiva">Preventiva</option>
+                <option value="corretiva">Corretiva</option>
+                <option value="pecas">Peças</option>
+              </select>
+            </div>
+            <div id="newOsSubmodeWrap" style="display:none;">
+              <label class="field-label">Classificação da Revisão</label>
+              <select class="select" id="newOsSubmode">
+                <option value="preventiva">Preventiva</option>
+                <option value="corretiva">Corretiva</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="new-os-row-vehicle">
+            <div>
+              <label class="field-label">Placa</label>
+              <input type="text" class="input mono" id="newOsPlate" placeholder="ABC1D23" />
+            </div>
+            <div>
+              <label class="field-label">Apelido</label>
+              <input type="text" class="input" id="newOsNickname" placeholder="Ex.: CAMINHÃO VALDIR" />
+            </div>
+            <div>
+              <label class="field-label">Pasta CRLV-e</label>
+              <select class="select" id="newOsFolder"></select>
+            </div>
+          </div>
+        </div>
+
+        <div class="new-os-section">
+          <div class="new-os-section-title">2. Medição, Data &amp; Itens Iniciais</div>
+          <div class="new-os-row-ops">
+            <div>
+              <label class="field-label">KM Atual</label>
+              <input type="number" min="0" class="input mono" id="newOsKmAtual" value="0" />
+            </div>
+            <div>
+              <label class="field-label">Data da OS</label>
+              <input type="date" class="input" id="newOsDate" />
+            </div>
+            <div class="autocomplete-wrap">
+              <label class="field-label">Peça ou Filtro (Estoque / Catálogo)</label>
+              <input type="text" class="input" id="newOsDesc" autocomplete="off" placeholder="Ex.: filtro de ar, conexão 8 para 10..." />
+              <ul class="autocomplete-list" id="newOsDescDropdown" style="display:none;" role="listbox"></ul>
+              <div class="stock-hint none" id="newOsStockHint">Estoque: —</div>
+            </div>
+            <div>
+              <label class="field-label">Vlr. Unit. (R$)</label>
+              <input type="number" min="0" step="0.01" class="input mono" id="newOsUnitPrice" value="0.00" />
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm btn-soft" id="newOsAddItemBtn">+ Adicionar item à lista</button>
+            <span style="font-size:12px;color:var(--ink-tertiary);">Você pode adicionar vários itens antes de criar a OS.</span>
+          </div>
+          <div id="newOsDraftItemsWrap" style="display:none;">
+            <div class="field-label" style="margin-top:4px;">Itens na fila</div>
+            <div class="items-list" id="newOsDraftItemsList"></div>
+          </div>
+          <div>
+            <label class="field-label">Observações / Pendências</label>
+            <textarea class="textarea" id="newOsNotes" rows="2" placeholder="Detalhes adicionais da OS..."></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <div></div>
+        <div class="modal-foot-group">
+          <button class="btn btn-sm" id="cancelNewOsBtn">Cancelar</button>
+          <button class="btn btn-sm btn-primary" id="createNewOsBtn">Criar OS</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DA ORDEM DE SERVIÇO -->
+  <div class="modal-backdrop" id="dossierModal">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <div id="dmTitle" style="font-size:17px;font-weight:700;letter-spacing:-0.015em;">OS-001 · Veículo</div>
+          <div id="dmSub" style="font-size:12px;color:var(--ink-secondary);margin-top:1px;">Detalhes</div>
+        </div>
+        <button class="modal-close" id="closeDossierBtn">×</button>
+      </div>
+      <div class="modal-tabs-wrap">
+        <div class="modal-tabs">
+          <button class="mtab active" data-dtab="revisao">Revisão</button>
+          <button class="mtab" data-dtab="pecas">Peças</button>
+          <button class="mtab" data-dtab="diagramas">Diagramas</button>
+          <button class="mtab" data-dtab="fotos">Fotos</button>
+          <button class="mtab" id="dmCrlvTab" data-dtab="crlve" style="display:none;">CRLV-e</button>
+        </div>
+      </div>
+      <div class="modal-body" id="dossierBody"></div>
+      <div class="modal-foot">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <button class="btn btn-sm btn-red" id="deleteOrderBtn">Excluir OS</button>
+          <button class="btn btn-sm os-status-pill" id="dmStatusBtn">Status: Aberta</button>
+        </div>
+        <div class="modal-foot-group">
+          <button class="btn btn-sm btn-soft" id="copySummaryBtn">Copiar Resumo</button>
+          <button class="btn btn-sm btn-primary" id="saveDossierBtn">Salvar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL VISUALIZADOR PDF CRLV-E -->
+  <div class="modal-backdrop" id="pdfModal">
+    <div class="modal" style="max-width:920px;">
+      <div class="modal-head">
+        <div>
+          <div id="pdfModalTitle" style="font-size:16.5px;font-weight:700;">CRLV-e PDF</div>
+          <div id="pdfModalSub" style="font-size:12px;color:var(--ink-secondary);">Visualizador</div>
+        </div>
+        <button class="modal-close" id="closePdfBtn">×</button>
+      </div>
+      <div class="modal-body">
+        <iframe id="pdfFrame" class="pdf-frame" title="PDF CRLV-e"></iframe>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-sm" id="attachPdfBtn">Anexar PDF Original</button>
+        <div class="modal-foot-group">
+          <button class="btn btn-sm btn-primary" id="pdfDownloadBtn">Baixar PDF</button>
+          <button class="btn btn-sm" id="closePdfFootBtn">Fechar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+  (function () {
+    const APP_NAME = "Lima Citros";
+    const LS_KEY = "lima_citros_truck_pro_v20_completo";
+
+    const FOLDERS = [
+      "DIVERSOS", "JFP USINA", "DIVERSOS MARANHÃO", "J G DE LIMA LTDA",
+      "HOLANDA MAQUINAS E EQUIPAMENTOS", "LAVAGEM", "JOÃO", "MARCOS",
+      "F G DE LIMA LTDA", "FERRO E AÇO", "FRANCISCO", "SAMARA", "JRD POSTO GARRAFÃO"
+    ];
+
+    const VEHICLES = [
+      { pasta:"DIVERSOS", apelido:"CAMINHÃO VALDIR", placa:"LBW4644", placaAnt:"-", marca:"VW/23.250 E", prop:"ANTONIO GOMES DE LIMA", renavam:"00870133748", chassi:"9BW3N82TX5R530019", motor:"0030901594", doc:"372.579.602-59", uf:"PA", ex:"2025", anoFab:"2005", anoMod:"2005", obs:"" },
+      { pasta:"JFP USINA", apelido:"VOLVO FH WESLEY", placa:"MVY6F52", placaAnt:"MVY6552/PA", marca:"VOLVO/FH12 380 4X2T", prop:"JFP INDUSTRIA COM E SERV DE MASSA ASFA", renavam:"00865453241", chassi:"9BVAN50A66E715186", motor:"D12 537394 D1 E", doc:"37.555.326/0001-95", uf:"PA", ex:"2025", anoFab:"2005", anoMod:"2006", obs:"" }
+    ];
+
+    const DEFAULT_FILTERS = [
+      { familia: "AXOR 2540 (JVR7B11)", oleo: "15W-40", km: "25.000 km", lubTipo: "Interno (Refil)", fOleo: "PEL2004 (1x)", combPrim: "PEC3021", combSec: "WK1060/4", arPrim: "ARS9840", arInt: "ASR941", desum: "DAF-100", dirHid: "G-15", obs: "-" },
+      { familia: "AXOR 3131 (ARTHUR)", oleo: "15W-40", km: "25.000 km", lubTipo: "Interno (Refil)", fOleo: "PEL2002 (1x)", combPrim: "PEC3022", combSec: "FCD0803", arPrim: "ARS9840", arInt: "ASR941", desum: "DSF0204", dirHid: "H 601/4", obs: "-" },
+      { familia: "AXOR 3131 (ISAAC)", oleo: "15W-40", km: "25.000 km", lubTipo: "Interno (Refil)", fOleo: "PEL2002 (1x)", combPrim: "PEC3022", combSec: "WK1060/4", arPrim: "ARS9840", arInt: "ASR941", desum: "DSF0204", dirHid: "H 601/4", obs: "-" },
+      { familia: "AXOR 3131 V. (ERNAN)", oleo: "15W-40", km: "25.000 km", lubTipo: "Interno (Refil)", fOleo: "PEL2002 (1x)", combPrim: "PEC3022", combSec: "FCD0803", arPrim: "ARS9840", arInt: "ASR941", desum: "DSF0204", dirHid: "-", obs: "-" },
+      { familia: "FORD 2042 (WESLEY)", oleo: "15W-40", km: "20.000 km", lubTipo: "Interno (Refil)", fOleo: "WOE-472 (1x)", combPrim: "FCD-2224", combSec: "PSD920/6", arPrim: "WAP-267", arInt: "WAP-267/S", desum: "DAF-100", dirHid: "H 601/4", obs: "-" },
+      { familia: "M.B 1620 VERM (PARAIBA)", oleo: "15W-40", km: "20.000 km", lubTipo: "Interno (Refil)", fOleo: "PEL2002 (1x)", combPrim: "PEC3022", combSec: "WK1040", arPrim: "ARS9837", arInt: "ASR837", desum: "-", dirHid: "-", obs: "Sem direção/desum. na ref." },
+      { familia: "M.B L1318 (GALO)", oleo: "15W-40", km: "20.000 km", lubTipo: "Interno (Refil)", fOleo: "WOE-440 (1x)", combPrim: "FCD-0768", combSec: "FCD-30120", arPrim: "WAP-346", arInt: "WAP-346/S", desum: "DAF-100", dirHid: "WEO-0512", obs: "-" },
+      { familia: "M.B L1318 (PEDRO)", oleo: "15W-40", km: "20.000 km", lubTipo: "Interno (Refil)", fOleo: "PEL2003 (1x)", combPrim: "PU1046X", combSec: "WK1060/4", arPrim: "ARS9838", arInt: "ASR838", desum: "DSF0204", dirHid: "-", obs: "-" },
+      { familia: "M.B L1620 (DAVI)", oleo: "15W-40", km: "20.000 km", lubTipo: "Interno (Refil)", fOleo: "PEL2002 (1x)", combPrim: "PEC3022", combSec: "PSD920/6", arPrim: "ARS9837", arInt: "ASR837", desum: "DAF-100", dirHid: "WEO-0512", obs: "-" },
+      { familia: "ONIBUS 01 (JEAN)", oleo: "15W-40", km: "20.000 km", lubTipo: "Externo (Blindado)", fOleo: "PL366 (1x)", combPrim: "FC164", combSec: "Sem secundário", arPrim: "AP9834", arInt: "Sem secundário", desum: "-", dirHid: "-", obs: "Sem secundário" },
+      { familia: "V.W 24.250 CN (BITRUCK)", oleo: "15W-40", km: "20.000 km", lubTipo: "Externo (Blindado)", fOleo: "WO722 (1x)", combPrim: "FCD2098", combSec: "WK10002/1X", arPrim: "WAP103", arInt: "WAP103/S", desum: "DAF-100", dirHid: "H 601/10", obs: "-" },
+      { familia: "VOLVO FH12 (VOLVO_FH12)", oleo: "15W-40 VDS-3", km: "20.000 km", lubTipo: "Kit 3x Externo", fOleo: "LF 3349 (3x kit Volvo)", combPrim: "FF 5369", combSec: "Sem secundário", arPrim: "WAP-606", arInt: "WAP-604/S", desum: "-", dirHid: "-", obs: "Alinhamento corrigido" },
+      { familia: "VOLVO FM 370 (PABLO)", oleo: "15W-40", km: "20.000 km", lubTipo: "Kit 3x Externo", fOleo: "3x LUB (2x PSL417 + 1x PSL419)", combPrim: "R120LJ-10M-AQII", combSec: "WDK11102/25", arPrim: "WAP-612", arInt: "WAP-612/S", desum: "DAF-100", dirHid: "-", obs: "Kit 3 lubrificantes Volvo" },
+      { familia: "VW METEOR (VICTOR)", oleo: "SINTETICO", km: "30.000 km", lubTipo: "Interno (Refil)", fOleo: "WOE-474 (1x)", combPrim: "FCD-0968", combSec: "FCD0805", arPrim: "P753487", arInt: "WAP-288/S", desum: "DAF-100", dirHid: "-", obs: "Validar chassi" },
+      { familia: "SCANIA VER. (QVQ3G39)", oleo: "LDF-3", km: "A confirmar", lubTipo: "Validar chassi", fOleo: "VALIDAR CHASSI", combPrim: "VALIDAR CHASSI", combSec: "-", arPrim: "VALIDAR CHASSI", arInt: "-", desum: "-", dirHid: "-", obs: "Revisar chassi" },
+      { familia: "V.W 23.250 E (LBW4644)", oleo: "A confirmar", km: "A confirmar", lubTipo: "Validar chassi", fOleo: "VALIDAR CHASSI", combPrim: "PSC-75", combSec: "Sem secundário", arPrim: "VALIDAR CHASSI", arInt: "-", desum: "-", dirHid: "-", obs: "Completar demais filtros" },
+      { familia: "V.W 24.280 (OTO02C30)", oleo: "A confirmar", km: "A confirmar", lubTipo: "Validar chassi", fOleo: "VALIDAR CHASSI", combPrim: "VALIDAR CHASSI", combSec: "-", arPrim: "VALIDAR CHASSI", arInt: "-", desum: "-", dirHid: "-", obs: "Revisar chassi" },
+      { familia: "V.W 8160 (BAU VER.)", oleo: "15W-40", km: "A confirmar", lubTipo: "Validar chassi", fOleo: "VALIDAR CHASSI", combPrim: "VALIDAR CHASSI", combSec: "-", arPrim: "VALIDAR CHASSI", arInt: "-", desum: "-", dirHid: "-", obs: "Revisar chassi" }
+    ];
+
+    const TECFIL_SPECS = {
+      "PEL2003": { desc: "Lubrificante", dim: "152,5 x 83 x 41 x -", func: "Lubrificante", elem: "Refil Interno", orig: "MB / Linha Pesada" },
+      "PEL2002": { desc: "Lubrificante", dim: "165 x 93 x 42 x -", func: "Lubrificante", elem: "Refil Interno", orig: "MB Axor / 1620" },
+      "PEL2004": { desc: "Lubrificante", dim: "198 x 102 x 46 x -", func: "Lubrificante", elem: "Refil Interno", orig: "MB Axor 2540" },
+      "WOE-472": { desc: "Lubrificante", dim: "Refil Motor", func: "Lubrificante", elem: "Refil Interno", orig: "Ford Cargo / Linha Pesada" },
+      "WOE-440": { desc: "Lubrificante", dim: "Refil Motor", func: "Lubrificante", elem: "Refil Interno", orig: "MB L1318" },
+      "WOE-474": { desc: "Lubrificante", dim: "Refil Sintético", func: "Lubrificante", elem: "Refil Interno", orig: "VW Meteor" },
+      "PL366": { desc: "Lubrificante", dim: "Blindado Motor", func: "Lubrificante", elem: "Externo (Blindado)", orig: "Ônibus / Linha Pesada" },
+      "WO722": { desc: "Lubrificante", dim: "Blindado Motor", func: "Lubrificante", elem: "Externo (Blindado)", orig: "VW 24.250" },
+      "LF 3349": { desc: "Kit Lubrificante", dim: "3x Kit Volvo", func: "Lubrificante", elem: "Kit 3x Externo", orig: "Fleetguard / Volvo FH12" },
+      "PSL417": { desc: "Lubrificante", dim: "Blindado Volvo", func: "Lubrificante", elem: "Externo (Blindado)", orig: "Volvo FM 370 (2x)" },
+      "PSL419": { desc: "Lubrificante", dim: "Blindado Volvo", func: "Lubrificante", elem: "Externo (Blindado)", orig: "Volvo FM 370 (1x)" },
+      "PEC3022": { desc: "Combustível", dim: "103 x 92 x 23,7 x -", func: "Combustível", elem: "Papel", orig: "MB 3760947904" },
+      "PEC3021": { desc: "Combustível", dim: "Elemento Primário", func: "Combustível", elem: "Refil", orig: "MB Axor 2540" },
+      "WK1060/4": { desc: "Combustível", dim: "Secundário Diesel", func: "Combustível", elem: "Blindado", orig: "Mann-Filter / Linha Pesada" },
+      "FCD0803": { desc: "Combustível", dim: "Secundário Diesel", func: "Combustível", elem: "Blindado", orig: "Linha Pesada" },
+      "FCD-2224": { desc: "Combustível", dim: "Primário Diesel", func: "Combustível", elem: "Filtragem", orig: "Ford Cargo" },
+      "PSD920/6": { desc: "Sedimentador", dim: "Separador Água", func: "Combustível", elem: "Copo/Elemento", orig: "Tecfil / Linha Pesada" },
+      "FC164": { desc: "Combustível", dim: "Blindado Diesel", func: "Combustível", elem: "Externo", orig: "Ônibus / Linha Pesada" },
+      "PSC-75": { desc: "Combustível", dim: "Diesel", func: "Combustível", elem: "Blindado", orig: "VW 23.250 E" },
+      "ARS9840": { desc: "Ar Primário", dim: "Elemento Pesado", func: "Ar", elem: "Papel", orig: "MB Axor" },
+      "ASR941": { desc: "Ar Secundário", dim: "Segurança", func: "Ar", elem: "Segurança", orig: "MB Axor" },
+      "AP9836": { desc: "Ar Pesado", dim: "405 x 264,5 x 153 x -", func: "Ar Pesado", elem: "Papel", orig: "MB 3460947904 / A37609481040097" },
+      "AP9834": { desc: "Ar Pesado", dim: "Elemento Ar", func: "Ar", elem: "Papel", orig: "Ônibus" },
+      "WAP-267": { desc: "Ar Primário", dim: "Elemento Ar", func: "Ar", elem: "Papel", orig: "Ford Cargo" },
+      "WAP-606": { desc: "Ar Primário", dim: "Elemento Ar", func: "Ar", elem: "Papel", orig: "Volvo FH12" },
+      "WAP-612": { desc: "Ar Primário", dim: "Elemento Ar", func: "Ar", elem: "Papel", orig: "Volvo FM 370" },
+      "DSF0204": { desc: "Desumidificador", dim: "164 x 138 x - x M39 X 1,5", func: "Desumidificador", elem: "Secador APU", orig: "MB / Linha Pesada" },
+      "DAF-100": { desc: "Desumidificador", dim: "Secador de Ar", func: "Desumidificador", elem: "APU", orig: "Linha Pesada" },
+      "G-15": { desc: "Direção Hidráulica", dim: "Elemento Hidráulico", func: "Direção", elem: "Refil", orig: "MB Axor" },
+      "H 601/4": { desc: "Direção Hidráulica", dim: "Filtro Direção", func: "Direção", elem: "Refil", orig: "Mann-Filter" },
+      "WEO-0512": { desc: "Direção Hidráulica", dim: "Filtro Direção", func: "Direção", elem: "Refil", orig: "MB L1318 / L1620" },
+      "CSD02": { desc: "Copo de Acrílico", dim: "84 x 113,3 x - x -", func: "Copo de Acrílico", elem: "-", orig: "Tecfil" },
+      "PH346": { desc: "Hidráulico", dim: "100 x 59 x 18 x -", func: "Hidráulico", elem: "-", orig: "Direção / Hidráulico" },
+      "PSD480": { desc: "Sedimentador", dim: "160 x 111 x - x 1\" - 12 UN", func: "Sedimentador", elem: "-", orig: "Combustível 1º Estágio" },
+      "PSD480/1": { desc: "Sedimentador", dim: "217 x 108,7 x - x 1\" - 12 UN", func: "Sedimentador", elem: "-", orig: "Combustível 1º Estágio" },
+      "PSD480/6": { desc: "Sedimentador", dim: "233 x 110 x - x 1\" - 12 UNS", func: "Sedimentador", elem: "-", orig: "Combustível 1º Estágio" },
+      "PSD920/2": { desc: "Sedimentador", dim: "278 x 108,6 x - x 1\" - 12 UN", func: "Sedimentador", elem: "-", orig: "Combustível 1º Estágio" }
+    };
+
+    const DEFAULT_STOCK = [
+      { id:"s1", code:"CM-808", name:"Conexão de mangueira", spec:"8 para 8", unit:"UN", qty:12, min:4, unitPrice:28.5, loc:"Gav. A1" },
+      { id:"s2", code:"CM-810", name:"Conexão de mangueira", spec:"8 para 10", unit:"UN", qty:5, min:3, unitPrice:34.0, loc:"Gav. A2" },
+      { id:"s3", code:"LF-3349", name:"Filtro de óleo", spec:"FH12", unit:"UN", qty:3, min:2, unitPrice:95.0, loc:"Prat. C1" }
+    ];
+
+    const INSPECTION_ITEMS = [
+      { id:"pneus", label:"Pneus & Calibragem", desc:"Sulco mínimo, desgaste irregular, cortes e pressão a frio." },
+      { id:"freios", label:"Freios & Cuícas", desc:"Lonas/pastilhas, tambores, mangueiras e reservatórios de ar." },
+      { id:"eletrica", label:"Elétrica & Bateria", desc:"Alternador, terminais, chicotes, iluminação e ABS." },
+      { id:"suspensao", label:"Suspensão & Direção", desc:"Molas, bolsas, amortecedores, terminais e folgas." },
+      { id:"fluidos", label:"Fluidos & Vazamentos", desc:"Óleo motor, câmbio, diferencial, arrefecimento e ARLA." },
+      { id:"doc", label:"Documentação & Recall", desc:"Exercício CRLV-e e campanhas de recall." }
+    ];
+
+    function findVehicleByPlaca(placa) { return VEHICLES.find(function (v) { return v.placa === placa; }) || null; }
+    function findVehicleIndexByPlaca(placa) { return VEHICLES.findIndex(function (v) { return v.placa === placa; }); }
+    function hasCrlvAlert() { return false; }
+    function formatBRL(val) { return Number(val || 0).toLocaleString("pt-BR", { style:"currency", currency:"BRL" }); }
+
+    function createDefaultState() {
+      return {
+        orders: [],
+        photos: {},
+        pdfs: {},
+        filters: JSON.parse(JSON.stringify(DEFAULT_FILTERS)),
+        stock: JSON.parse(JSON.stringify(DEFAULT_STOCK))
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(LS_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        const def = createDefaultState();
+        return {
+          orders: Array.isArray(parsed.orders) ? parsed.orders : [],
+          photos: parsed.photos || {},
+          pdfs: parsed.pdfs || {},
+          filters: Array.isArray(parsed.filters) && parsed.filters.length ? parsed.filters : def.filters,
+          stock: Array.isArray(parsed.stock) && parsed.stock.length ? parsed.stock : def.stock
+        };
+      } catch (err) { return createDefaultState(); }
+    }
+
+    let state = loadState();
+    let currentScreen = "home";
+    let sortAsc = true;
+    let reportTab = "orders";
+    let currentOrderId = null;
+    let currentDtab = "revisao";
+    let currentInspSubtab = "preventiva";
+    let pendingPhotoPlaca = null;
+    let pendingPdfPlaca = null;
+    let activePdfUrl = null;
+    let selectedCrlvFolder = "TODAS";
+    let selectedCrlvIdx = 0;
+    let lastFilteredOrders = [];
+    let editingFilterIndex = null;
+    let selectedTecfilCode = "PEL2003";
+    let newOsDraftItems = [];
+
+    function isFilterDescription(desc) {
+      const n = normalizeSearchText(desc);
+      return /^filtro(\s+de)?(\s|$)/.test(n) || /ref\.:?\s*(pel|woe|pec|ars|asr|ap|wap|dsf|daf|psl|lf|wk|fcd|psd|fc|psc|g\s*15|h\s*601|weo)/i.test(n);
+    }
+
+    function renderNewOsDraftItems() {
+      const wrap = document.getElementById("newOsDraftItemsWrap");
+      const list = document.getElementById("newOsDraftItemsList");
+      if (!wrap || !list) return;
+      if (!newOsDraftItems.length) { wrap.style.display = "none"; list.innerHTML = ""; return; }
+      wrap.style.display = "block";
+      list.innerHTML = newOsDraftItems.map(function (it, idx) {
+        const kind = isFilterDescription(it.desc) ? "Filtro (Revisão)" : "Peça";
+        return '<div class="item-row"><div><strong>' + esc(it.desc) + '</strong> <span class="badge b-slate">' + esc(kind) + '</span><div style="font-size:11.5px;color:var(--ink-tertiary);">' + (it.qty || 1) + '× · ' + formatBRL(it.unitPrice || 0) + '</div></div><button type="button" class="btn btn-sm btn-red js-rm-draft" data-idx="' + idx + '">×</button></div>';
+      }).join("");
+      list.querySelectorAll(".js-rm-draft").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          newOsDraftItems.splice(Number(btn.getAttribute("data-idx")), 1);
+          renderNewOsDraftItems();
+        });
+      });
+    }
+
+    function addCurrentInputToNewOsDraft() {
+      const descEl = document.getElementById("newOsDesc");
+      const priceEl = document.getElementById("newOsUnitPrice");
+      const desc = (descEl.value || "").trim();
+      if (!desc) { showToast("Digite a descrição do item para adicionar."); return; }
+      const price = Math.max(0, Number(priceEl.value || 0));
+      const rawType = document.getElementById("newOsType").value;
+      const mode = rawType === "corretiva" ? "corretiva" : "preventiva";
+      newOsDraftItems.push({ id:"it_" + Date.now() + "_" + newOsDraftItems.length, mode:mode, qty:1, desc:desc, unitPrice:price });
+      descEl.value = "";
+      delete priceEl.dataset.manualEdit;
+      priceEl.value = "0.00";
+      descUserPicked = false;
+      document.getElementById("newOsDescDropdown").style.display = "none";
+      renderStockHint("newOsStockHint", "", "", "newOsUnitPrice");
+      renderNewOsDraftItems();
+    }
+
+    function saveState(msg) {
+      try { localStorage.setItem(LS_KEY, JSON.stringify(state)); updateCounters(); if (msg) showToast(msg); }
+      catch (err) { showToast("Limite de armazenamento atingido."); }
+    }
+
+    function esc(s) {
+      return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+        return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c];
+      });
+    }
+    function normMatch(s) { return String(s || "").trim().toLowerCase().replace(/\s+/g, " "); }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { el.classList.remove("show"); }, 2400);
+    }
+
+    function getOrderById(id) { return (state.orders || []).find(function (o) { return o.id === id; }) || null; }
+    function getOrderCategory(o) {
+      if (o.type === "pecas") return "pecas";
+      const sub = (o.inspSheet && o.inspSheet.mode) || o.submode || o.type;
+      return sub === "corretiva" ? "corretiva" : "preventiva";
+    }
+    function categoryMeta(cat) {
+      if (cat === "corretiva") return { label:"Corretiva", cls:"b-amber" };
+      if (cat === "pecas") return { label:"Peças", cls:"b-blue" };
+      return { label:"Preventiva", cls:"b-green" };
+    }
+    function formatDateBR(iso) {
+      if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return "";
+      const p = iso.split("-");
+      return p[2] + "/" + p[1] + "/" + p[0];
+    }
+    function getOilInfo(order) {
+      const kmAtual = Number(order.kmAtual || 0), kmProx = Number(order.kmProx || 0);
+      if (!kmProx) return { status:"OK", label:"Sem KM prog.", cls:"b-slate", barCls:"pf-ok", pct:25 };
+      const diff = kmProx - kmAtual;
+      if (diff <= 0) return { status:"ATRASO", label:"Óleo atrasado", cls:"b-red", barCls:"pf-crit", pct:100 };
+      if (diff <= 2000) return { status:"PROX", label:"Troca em " + diff.toLocaleString("pt-BR") + " km", cls:"b-amber", barCls:"pf-warn", pct:86 };
+      return { status:"OK", label:"Em dia (" + diff.toLocaleString("pt-BR") + " km)", cls:"b-green", barCls:"pf-ok", pct:45 };
+    }
+    function getPendingPartsCount(order) { return (order.parts || []).filter(function (p) { return !p.done; }).length; }
+    function getOrderCostBreakdown(o) {
+      let preventiva = 0, corretiva = 0, pecasQty = 0, pecasTotal = 0;
+      ((o.inspSheet && o.inspSheet.items) || []).forEach(function (it) {
+        const q = Math.max(1, Number(it.qty || 1)), sub = q * Number(it.unitPrice || 0);
+        if (it.mode === "corretiva") corretiva += sub; else preventiva += sub;
+      });
+      (o.parts || []).forEach(function (p) {
+        const q = Math.max(1, Number(p.qty || 1));
+        pecasQty += q; pecasTotal += q * Number(p.unitPrice || 0);
+      });
+      return { preventiva:preventiva, corretiva:corretiva, pecasQty:pecasQty, pecasTotal:pecasTotal, total:preventiva + corretiva + pecasTotal };
+    }
+
+    function normalizeSearchText(str) {
+      return String(str || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, " ")
+        .trim();
+    }
+
+    function matchFilterToVehicle(familia, placa, apelido) {
+      const fam = normalizeSearchText(familia);
+      const pl = normalizeSearchText(placa);
+      const ap = normalizeSearchText(apelido);
+      if (!fam) return false;
+      if (pl && fam.indexOf(pl) >= 0) return true;
+      const apTokens = ap.split(/\s+/).filter(function (t) {
+        return t.length >= 3 && ["caminhao", "volvo", "fh", "fm", "mb", "vw", "ford", "scania", "onibus"].indexOf(t) < 0;
+      });
+      if (apTokens.some(function (t) { return fam.indexOf(t) >= 0; })) return true;
+      if (ap.indexOf("fh") >= 0 && fam.indexOf("fh") >= 0) return true;
+      if (ap.indexOf("fm") >= 0 && fam.indexOf("fm") >= 0) return true;
+      if (ap.indexOf("axor") >= 0 && fam.indexOf("axor") >= 0) return true;
+      if (ap.indexOf("meteor") >= 0 && fam.indexOf("meteor") >= 0) return true;
+      return false;
+    }
+
+    function buildSearchCandidates(placa, apelido) {
+      const list = [];
+      (state.stock || []).forEach(function (s) {
+        const label = s.name + (s.spec ? " " + s.spec : "");
+        list.push({
+          source: "estoque",
+          kind: "peca",
+          code: s.code || "",
+          label: label,
+          saveLabel: label,
+          sub: "Estoque · " + (s.loc || "Sem local"),
+          price: Number(s.unitPrice || 0),
+          qty: Number(s.qty || 0),
+          raw: s
+        });
+      });
+
+      const hasVehicle = Boolean(normalizeSearchText(placa) || normalizeSearchText(apelido));
+      const matchedFilters = hasVehicle
+        ? (state.filters || []).filter(function (f) { return matchFilterToVehicle(f.familia, placa, apelido); })
+        : [];
+      const filterPool = matchedFilters.length ? matchedFilters : (hasVehicle ? [] : (state.filters || []));
+
+      filterPool.forEach(function (f) {
+        const fields = [
+          ["Filtro de óleo", f.fOleo],
+          ["Filtro de combustível (prim.)", f.combPrim],
+          ["Filtro de combustível (sec.)", f.combSec],
+          ["Filtro de ar (prim.)", f.arPrim],
+          ["Filtro de ar (int.)", f.arInt],
+          ["Filtro desumidificador", f.desum],
+          ["Filtro direção hidráulica", f.dirHid]
+        ];
+        fields.forEach(function (pair) {
+          const val = String(pair[1] || "").trim();
+          if (!val || val === "-" || /validar/i.test(val) || /sem secund/i.test(val)) return;
+          const saveLabel = pair[0] + " — Ref.: " + val;
+          list.push({
+            source: "catalogo",
+            kind: "filtro",
+            code: val,
+            label: saveLabel + " (" + f.familia + ")",
+            saveLabel: saveLabel,
+            sub: matchedFilters.length ? "Filtro do veículo · " + f.familia : "Catálogo · " + f.familia,
+            price: 0,
+            qty: null,
+            raw: f
+          });
+        });
+      });
+      return list;
+    }
+
+    function searchItemsFuzzy(query, placa, apelido) {
+      const qNorm = normalizeSearchText(query);
+      const isFilterQuery = /^filtro(\s+de)?(\s|$)/.test(qNorm);
+      const tokens = qNorm
+        ? qNorm.split(/\s+/).filter(function (t, idx) {
+            if (isFilterQuery && (t === "filtro" || t === "de")) return false;
+            return true;
+          })
+        : [];
+      const candidates = buildSearchCandidates(placa, apelido);
+      const hasVehicle = Boolean(normalizeSearchText(placa) || normalizeSearchText(apelido));
+      const hasMatchedVehicleFilters = hasVehicle && (state.filters || []).some(function (f) {
+        return matchFilterToVehicle(f.familia, placa, apelido);
+      });
+
+      return candidates
+        .map(function (c) {
+          if (isFilterQuery && hasMatchedVehicleFilters && c.kind !== "filtro") return null;
+          const hay = normalizeSearchText(c.code + " " + c.label + " " + c.sub);
+          if (tokens.length && !tokens.every(function (t) { return hay.indexOf(t) >= 0; })) return null;
+          let score = 0;
+          if (qNorm && normalizeSearchText(c.code) === qNorm) score += 100;
+          if (c.kind === "filtro" && hasMatchedVehicleFilters) score += 80;
+          if (qNorm && normalizeSearchText(c.label).indexOf(qNorm) === 0) score += 60;
+          if (c.source === "estoque") score += 25;
+          score += tokens.length * 10;
+          return { c: c, score: score };
+        })
+        .filter(Boolean)
+        .sort(function (a, b) { return b.score - a.score; })
+        .slice(0, 12)
+        .map(function (x) { return x.c; });
+    }
+
+    function resolveStockForDescription(desc, placa) {
+      const q = normalizeSearchText(desc);
+      if (!q) return null;
+      const tokens = q.split(/\s+/);
+      const stock = state.stock || [];
+      return (
+        stock.find(function (s) {
+          const full = normalizeSearchText(s.code + " " + s.name + " " + (s.spec || ""));
+          return normalizeSearchText(s.code) === q || normalizeSearchText(s.name) === q || full === q;
+        }) ||
+        stock.find(function (s) {
+          const full = normalizeSearchText(s.code + " " + s.name + " " + (s.spec || ""));
+          return tokens.every(function (t) { return full.indexOf(t) >= 0; });
+        }) ||
+        null
+      );
+    }
+    function getReservedQtyBySku(code) {
+      const target = normMatch(code);
+      let reserved = 0;
+      (state.orders || []).forEach(function (o) {
+        if ((o.statusOs || "aberta") === "concluida") return;
+        ((o.inspSheet && o.inspSheet.items) || []).forEach(function (it) {
+          const hit = resolveStockForDescription(it.desc, o.placa);
+          if (hit && normMatch(hit.code) === target) reserved += Math.max(1, Number(it.qty || 1));
+        });
+      });
+      return reserved;
+    }
+    function evaluateStockStatus(desc, placa) {
+      const hit = resolveStockForDescription(desc, placa);
+      if (!hit) return { found:false, label:"none", cls:"none", item:null, reserved:0, available:0 };
+      const reserved = getReservedQtyBySku(hit.code);
+      const available = Math.max(0, Number(hit.qty || 0) - reserved);
+      return { found:true, item:hit, reserved:reserved, available:available, label:available > 0 ? "Tem no estoque" : "Sem saldo disponível", cls:available > 0 ? "ok" : "warn" };
+    }
+    function getCurrentNewOsVehicle() {
+      return {
+        placa: (document.getElementById("newOsPlate") && document.getElementById("newOsPlate").value) || "",
+        apelido: (document.getElementById("newOsNickname") && document.getElementById("newOsNickname").value) || ""
+      };
+    }
+
+    function renderStockHint(targetElId, desc, placa, priceInputId) {
+      const el = document.getElementById(targetElId);
+      if (!el) return;
+      const veh = getCurrentNewOsVehicle();
+      const pl = placa || veh.placa;
+      if (!normalizeSearchText(desc)) { el.className = "stock-hint none"; el.textContent = "Estoque: —"; return; }
+      const st = evaluateStockStatus(desc, pl);
+      if (!st.found) {
+        const matches = searchItemsFuzzy(desc, pl, veh.apelido);
+        el.className = "stock-hint none";
+        el.textContent = matches.length
+          ? matches.length + " sugestão(ões) — clique para preencher"
+          : "Sem correspondência no estoque (será salvo como texto livre)";
+        return;
+      }
+      if (priceInputId) {
+        const pEl = document.getElementById(priceInputId);
+        if (pEl && !pEl.dataset.manualEdit && Number(st.item.unitPrice || 0) > 0) {
+          pEl.value = Number(st.item.unitPrice).toFixed(2);
+        }
+      }
+      el.className = "stock-hint " + st.cls;
+      el.textContent = st.label + " · " + st.item.code + " (Disp.: " + st.available + " un · " + formatBRL(st.item.unitPrice || 0) + "/un)";
+    }
+
+    let descActiveIdx = -1;
+    let descResults = [];
+    let descUserPicked = false;
+
+    function renderNewOsDescDropdown() {
+      const input = document.getElementById("newOsDesc");
+      const dd = document.getElementById("newOsDescDropdown");
+      if (!input || !dd) return;
+      const q = input.value.trim();
+      if (descUserPicked && !q) { dd.style.display = "none"; return; }
+      const veh = getCurrentNewOsVehicle();
+      descResults = searchItemsFuzzy(q, veh.placa, veh.apelido);
+      if (!descResults.length) { dd.style.display = "none"; return; }
+      if (descActiveIdx >= descResults.length) descActiveIdx = 0;
+      dd.innerHTML = descResults.map(function (item, idx) {
+        const rightText = item.source === "estoque"
+          ? (item.qty + " un · " + formatBRL(item.price))
+          : "Filtro do veículo";
+        return '<li class="autocomplete-item' + (idx === descActiveIdx ? " active" : "") + '" data-idx="' + idx + '" role="option">' +
+          '<div><strong>' + esc(item.label) + '</strong><br><small>' + esc(item.code + " · " + item.sub) + '</small></div>' +
+          '<span class="mono" style="white-space:nowrap;font-weight:700;">' + esc(rightText) + '</span>' +
+        '</li>';
+      }).join("");
+      dd.style.display = "block";
+      dd.querySelectorAll(".autocomplete-item").forEach(function (li) {
+        li.addEventListener("mousedown", function (e) {
+          e.preventDefault();
+          applyDescSuggestion(Number(li.getAttribute("data-idx")));
+        });
+      });
+    }
+
+    function applyDescSuggestion(idx) {
+      const item = descResults[idx];
+      if (!item) return;
+      const input = document.getElementById("newOsDesc");
+      const priceEl = document.getElementById("newOsUnitPrice");
+      const dd = document.getElementById("newOsDescDropdown");
+      descUserPicked = true;
+      input.value = item.saveLabel || item.label;
+      if (priceEl && item.price > 0) {
+        delete priceEl.dataset.manualEdit;
+        priceEl.value = Number(item.price).toFixed(2);
+      }
+      if (dd) dd.style.display = "none";
+      renderStockHint("newOsStockHint", input.value, document.getElementById("newOsPlate").value, "newOsUnitPrice");
+    }
+
+    function applyStockWriteOffOnComplete(order) {
+      if (order._stockWrittenOff) return;
+      const applied = [];
+      ((order.inspSheet && order.inspSheet.items) || []).forEach(function (it) {
+        const hit = resolveStockForDescription(it.desc, order.placa);
+        if (!hit) return;
+        const qty = Math.max(1, Number(it.qty || 1));
+        const deducted = Math.min(Number(hit.qty || 0), qty);
+        hit.qty = Math.max(0, Number(hit.qty || 0) - qty);
+        applied.push({ code:hit.code, qty:deducted });
+      });
+      order._stockLedger = applied;
+      order._stockWrittenOff = true;
+    }
+    function revertStockWriteOffOnReopen(order) {
+      if (!order._stockWrittenOff && !(order._stockLedger && order._stockLedger.length)) return;
+      (order._stockLedger || []).forEach(function (entry) {
+        const hit = (state.stock || []).find(function (s) { return normMatch(s.code) === normMatch(entry.code); });
+        if (hit) hit.qty = Number(hit.qty || 0) + Number(entry.qty || 0);
+      });
+      order._stockLedger = [];
+      order._stockWrittenOff = false;
+    }
+
+    function syncStatusBtn(o) {
+      const btn = document.getElementById("dmStatusBtn");
+      if (!btn || !o) return;
+      const done = (o.statusOs || "aberta") === "concluida";
+      btn.textContent = done ? "Status: Concluída" : "Status: Aberta";
+      btn.classList.toggle("done", done);
+    }
+    function toggleCurrentOrderStatus() {
+      const o = getOrderById(currentOrderId);
+      if (!o) return;
+      const next = (o.statusOs || "aberta") === "aberta" ? "concluida" : "aberta";
+      o.statusOs = next;
+      if (next === "concluida") { applyStockWriteOffOnComplete(o); saveState("OS concluída"); }
+      else { revertStockWriteOffOnReopen(o); saveState("OS reaberta"); }
+      syncStatusBtn(o);
+      if (currentScreen === "estoque") renderEstoqueView();
+      if (currentScreen === "ordens") renderOrdensList();
+    }
+
+    function updateCounters() {
+      const orders = state.orders || [];
+      let ok = 0, prox = 0, atraso = 0, pecasCount = 0, crlvAlertCount = 0;
+      orders.forEach(function (o) {
+        const oil = getOilInfo(o);
+        if (oil.status === "ATRASO") atraso++; else if (oil.status === "PROX") prox++; else ok++;
+        pecasCount += getPendingPartsCount(o);
+        const v = o.crlvIdentified ? findVehicleByPlaca(o.placa) : null;
+        if (v && hasCrlvAlert(v)) crlvAlertCount++;
+      });
+      const stock = state.stock || [];
+      let totalReserved = 0;
+      stock.forEach(function (s) { totalReserved += getReservedQtyBySku(s.code); });
+
+      document.getElementById("activeOsText").textContent = orders.length + " OS";
+      document.getElementById("stTodos").textContent = orders.length;
+      document.getElementById("stOk").textContent = ok;
+      document.getElementById("stProx").textContent = prox;
+      document.getElementById("stAtraso").textContent = atraso;
+      document.getElementById("stPecas").textContent = pecasCount;
+      document.getElementById("stCrlv").textContent = crlvAlertCount;
+
+      document.getElementById("tileOrdensCount").textContent = orders.length + " OS";
+      document.getElementById("tilePecasCount").textContent = pecasCount + " pend.";
+      document.getElementById("tileEstoqueCount").textContent = stock.length + " SKUs";
+      document.getElementById("tileRevisaoCount").textContent = (state.filters || []).length + " ref.";
+      document.getElementById("tileFotosCount").textContent = Object.keys(state.photos || {}).length + " fotos";
+
+      const resBadge = document.getElementById("estoqueResumoBadge");
+      if (resBadge) resBadge.textContent = stock.length + " SKUs · " + totalReserved + " reserv.";
+    }
+
+    function openScreen(screen) {
+      currentScreen = screen;
+      document.querySelectorAll(".view").forEach(function (el) { el.classList.toggle("active", el.id === "view-" + screen); });
+      window.scrollTo(0, 0);
+      if (screen === "ordens") renderOrdensList();
+      else if (screen === "pecas") renderPecasView();
+      else if (screen === "estoque") renderEstoqueView();
+      else if (screen === "revisao") renderRevisaoView();
+      else if (screen === "fotos") renderPhotosView();
+      else if (screen === "crlve") renderCrlveView();
+    }
+
+    function applyStatusFromHome(statusKey) {
+      document.querySelectorAll(".st-pill").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-st") === statusKey); });
+      document.getElementById("ordensStatusFilter").value = statusKey;
+      document.getElementById("ordensSearchInput").value = document.getElementById("globalSearchInput").value;
+      openScreen("ordens");
+    }
+
+    function clearGlobalSearch() {
+      document.getElementById("globalSearchInput").value = "";
+      document.getElementById("clearSearchBtn").style.display = "none";
+      document.getElementById("homeSearchResults").style.display = "none";
+    }
+
+    function renderHomeSearchResults() {
+      const q = (document.getElementById("globalSearchInput").value || "").trim().toLowerCase();
+      const box = document.getElementById("homeSearchResults");
+      document.getElementById("clearSearchBtn").style.display = q ? "inline-flex" : "none";
+      if (!q) { box.style.display = "none"; return; }
+      const matches = (state.orders || []).filter(function (o) {
+        return (o.osCode + " " + getOrderCategory(o) + " " + o.placa + " " + o.apelido + " " + o.pasta).toLowerCase().indexOf(q) >= 0;
+      });
+      box.style.display = "block";
+      if (!matches.length) { box.innerHTML = '<div style="font-size:13px;color:var(--ink-secondary);">Nenhuma OS encontrada.</div>'; return; }
+      const stack = document.createElement("div"); stack.className = "list-stack";
+      matches.slice(0, 8).forEach(function (o) {
+        const meta = categoryMeta(getOrderCategory(o));
+        const card = document.createElement("div"); card.className = "order-card"; card.style.padding = "10px 12px";
+        card.innerHTML = '<div class="order-main"><span class="os-tag">' + esc(o.osCode) + '</span><div><div class="order-owner">' + esc(o.apelido) + '</div><div class="order-model">' + esc(o.placa) + ' · ' + formatBRL(getOrderCostBreakdown(o).total) + '</div></div></div><span class="badge ' + meta.cls + '">' + esc(meta.label) + '</span>';
+        card.addEventListener("click", function () { openOrderDossier(o.id); });
+        stack.appendChild(card);
+      });
+      box.innerHTML = ""; box.appendChild(stack);
+    }
+
+    function populateFolderSelects() {
+      document.getElementById("crlvFolderSelect").innerHTML = '<option value="TODAS">Pasta: Todas (13)</option>' + FOLDERS.map(function (f) { return '<option value="' + esc(f) + '">' + esc(f) + '</option>'; }).join("");
+    }
+    function populatePecasVehicleSelect() {
+      const sel = document.getElementById("pecasVehicleFilter"); if (!sel) return;
+      const cur = sel.value || "TODOS";
+      sel.innerHTML = '<option value="TODOS">Todas as OS</option>' + (state.orders || []).map(function (o) { return '<option value="' + esc(o.id) + '">' + esc(o.osCode) + ' · ' + esc(o.placa) + ' — ' + esc(o.apelido) + '</option>'; }).join("");
+      sel.value = cur;
+    }
+
+    function clearDateRange() { document.getElementById("ordensDateFrom").value = ""; document.getElementById("ordensDateTo").value = ""; renderOrdensList(); }
+    function toggleSortOrder() { sortAsc = !sortAsc; document.getElementById("sortBtn").textContent = sortAsc ? "OS ↑" : "OS ↓"; renderOrdensList(); }
+    function switchReportTab(tab) {
+      reportTab = tab;
+      document.getElementById("tabRepOrders").classList.toggle("active", tab === "orders");
+      document.getElementById("tabRepVehicles").classList.toggle("active", tab === "vehicles");
+      document.getElementById("reportOrdersWrap").style.display = tab === "orders" ? "block" : "none";
+      document.getElementById("reportVehiclesWrap").style.display = tab === "vehicles" ? "block" : "none";
+    }
+
+    function getFilteredOrders() {
+      const q = (document.getElementById("ordensSearchInput").value || "").trim().toLowerCase();
+      const typeFilter = document.getElementById("ordensTypeFilter").value;
+      const status = document.getElementById("ordensStatusFilter").value;
+      const dFrom = document.getElementById("ordensDateFrom").value;
+      const dTo = document.getElementById("ordensDateTo").value;
+      let rows = (state.orders || []).slice();
+      if (typeFilter !== "TODOS") rows = rows.filter(function (o) { return getOrderCategory(o) === typeFilter; });
+      if (dFrom) rows = rows.filter(function (o) { return (o.data || "") >= dFrom; });
+      if (dTo) rows = rows.filter(function (o) { return (o.data || "") <= dTo; });
+      if (q) rows = rows.filter(function (o) { return (o.osCode + " " + o.placa + " " + o.apelido + " " + o.pasta).toLowerCase().indexOf(q) >= 0; });
+      if (status !== "TODOS") {
+        rows = rows.filter(function (o) {
+          if (status === "CONCLUIDA") return o.statusOs === "concluida";
+          if (status === "ABERTA") return o.statusOs !== "concluida";
+          const oil = getOilInfo(o), pend = getPendingPartsCount(o);
+          if (status === "OK") return oil.status === "OK" && pend === 0;
+          if (status === "PROX") return oil.status === "PROX";
+          if (status === "ATRASO") return oil.status === "ATRASO";
+          if (status === "PECAS") return pend > 0;
+          return true;
+        });
+      }
+      rows.sort(function (a, b) { return sortAsc ? a.osCode.localeCompare(b.osCode) : b.osCode.localeCompare(a.osCode); });
+      return rows;
+    }
+
+    function populateReportVehicleSelect(rows) {
+      const sel = document.getElementById("reportVehicleFilter"), cur = sel.value || "TODOS", map = {};
+      rows.forEach(function (o) { map[o.placa] = o.apelido; });
+      sel.innerHTML = '<option value="TODOS">Veículo: Todos</option>' + Object.keys(map).map(function (pl) { return '<option value="' + esc(pl) + '">' + esc(pl) + ' — ' + esc(map[pl]) + '</option>'; }).join("");
+      sel.value = map[cur] ? cur : "TODOS";
+    }
+
+    function getReportOrdersFiltered() {
+      const repStatus = document.getElementById("reportStatusFilter").value || "CONCLUIDA";
+      const vehFilter = document.getElementById("reportVehicleFilter").value || "TODOS";
+      return lastFilteredOrders.filter(function (o) {
+        const isDone = o.statusOs === "concluida";
+        const statusOk = repStatus === "TODOS" ? true : repStatus === "ABERTA" ? !isDone : isDone;
+        return statusOk && (vehFilter === "TODOS" || o.placa === vehFilter);
+      });
+    }
+
+    function renderReportTables() {
+      const repOrders = getReportOrdersFiltered();
+      let totalPartsQty = 0, totalPartsSpent = 0, totalGrand = 0;
+      const ordersBody = document.getElementById("reportOrdersBody");
+      ordersBody.innerHTML = "";
+      if (!repOrders.length) {
+        ordersBody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--ink-tertiary);">Nenhuma OS encontrada.</td></tr>';
+      } else {
+        repOrders.forEach(function (o) {
+          const c = getOrderCostBreakdown(o);
+          totalPartsQty += c.pecasQty; totalPartsSpent += c.pecasTotal; totalGrand += c.total;
+          const tr = document.createElement("tr"); tr.style.cursor = "pointer";
+          tr.innerHTML = '<td class="mono"><strong>' + esc(o.osCode) + '</strong></td><td class="mono">' + esc(formatDateBR(o.data) || "-") + '</td><td><span class="badge ' + (o.statusOs === "concluida" ? "b-green" : "b-slate") + '">' + (o.statusOs === "concluida" ? "Concluída" : "Aberta") + '</span></td><td><strong>' + esc(o.apelido) + '</strong><br><span class="mono">' + esc(o.placa) + '</span></td><td>' + ((o.parts || []).map(function (p) { return esc((p.qty || 1) + "× " + p.name); }).join("<br>") || "-") + '</td><td class="mono">' + formatBRL(c.pecasTotal) + '</td><td class="mono">' + formatBRL(c.total) + '</td>';
+          tr.addEventListener("click", function () { openOrderDossier(o.id); });
+          ordersBody.appendChild(tr);
+        });
+      }
+      const byVeh = {};
+      repOrders.forEach(function (o) {
+        const c = getOrderCostBreakdown(o);
+        if (!byVeh[o.placa]) byVeh[o.placa] = { apelido:o.apelido, placa:o.placa, count:0, prev:0, corr:0, parts:0, total:0 };
+        byVeh[o.placa].count++; byVeh[o.placa].prev += c.preventiva; byVeh[o.placa].corr += c.corretiva; byVeh[o.placa].parts += c.pecasTotal; byVeh[o.placa].total += c.total;
+      });
+      const vehRows = Object.values(byVeh);
+      document.getElementById("reportVehiclesBody").innerHTML = vehRows.length ? vehRows.map(function (r) {
+        return '<tr><td><strong>' + esc(r.apelido) + '</strong></td><td class="mono">' + esc(r.placa) + '</td><td class="mono">' + r.count + '</td><td class="mono">' + formatBRL(r.prev) + '</td><td class="mono">' + formatBRL(r.corr) + '</td><td class="mono">' + formatBRL(r.parts) + '</td><td class="mono">' + formatBRL(r.total) + '</td></tr>';
+      }).join("") : '<tr><td colspan="7" style="text-align:center;color:var(--ink-tertiary);">Sem dados.</td></tr>';
+
+      document.getElementById("repDoneCount").textContent = String(repOrders.length);
+      document.getElementById("repPartsQty").textContent = totalPartsQty + " un.";
+      document.getElementById("repPartsSpent").textContent = formatBRL(totalPartsSpent);
+      document.getElementById("repGrandTotal").textContent = formatBRL(totalGrand);
+
+      // Timeline SVG
+      const tSvg = document.getElementById("chartTimelineSvg");
+      if (tSvg) {
+        const byDate = {};
+        repOrders.forEach(function (o) {
+          const d = o.data || "Sem data";
+          const c = getOrderCostBreakdown(o);
+          if (!byDate[d]) byDate[d] = { total:0, parts:0 };
+          byDate[d].total += c.total;
+          byDate[d].parts += c.pecasTotal;
+        });
+        const dates = Object.keys(byDate).sort();
+        if (!dates.length) {
+          tSvg.innerHTML = '<text x="270" y="92" text-anchor="middle" fill="#94a3b8" font-size="12">Sem dados no período</text>';
+        } else {
+          const maxV = Math.max.apply(null, dates.map(function (d) { return byDate[d].total; }).concat([1]));
+          const w = 500, h = 135, ox = 32, oy = 18;
+          const ptsTotal = dates.map(function (d, i) {
+            const x = ox + (dates.length === 1 ? w / 2 : (i / (dates.length - 1)) * w);
+            const y = oy + h - (byDate[d].total / maxV) * (h - 16);
+            return x.toFixed(1) + "," + y.toFixed(1);
+          });
+          const ptsParts = dates.map(function (d, i) {
+            const x = ox + (dates.length === 1 ? w / 2 : (i / (dates.length - 1)) * w);
+            const y = oy + h - (byDate[d].parts / maxV) * (h - 16);
+            return x.toFixed(1) + "," + y.toFixed(1);
+          });
+          tSvg.innerHTML =
+            '<line x1="' + ox + '" y1="' + (oy + h) + '" x2="' + (ox + w) + '" y2="' + (oy + h) + '" stroke="rgba(255,255,255,0.14)" stroke-width="1"/>' +
+            '<polyline fill="none" stroke="#166534" stroke-width="2.5" points="' + ptsTotal.join(" ") + '"/>' +
+            '<polyline fill="none" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="4 3" points="' + ptsParts.join(" ") + '"/>' +
+            dates.map(function (d, i) {
+              const x = ox + (dates.length === 1 ? w / 2 : (i / (dates.length - 1)) * w);
+              return '<text x="' + x.toFixed(1) + '" y="' + (oy + h + 16) + '" text-anchor="middle" fill="#94a3b8" font-size="9.5">' + esc(formatDateBR(d) || d) + '</text>';
+            }).join("");
+        }
+      }
+
+      // Vehicles ranking SVG
+      const vSvg = document.getElementById("chartVehiclesSvg");
+      if (vSvg) {
+        if (!vehRows.length) {
+          vSvg.innerHTML = '<text x="190" y="92" text-anchor="middle" fill="#94a3b8" font-size="12">Sem gastos por veículo</text>';
+        } else {
+          const top = vehRows.slice().sort(function (a, b) { return b.total - a.total; }).slice(0, 5);
+          const maxT = Math.max.apply(null, top.map(function (r) { return r.total; }).concat([1]));
+          const barMax = 210;
+          vSvg.innerHTML = top.map(function (r, i) {
+            const y = 14 + i * 31;
+            const wPrev = (r.prev / maxT) * barMax;
+            const wCorr = (r.corr / maxT) * barMax;
+            const wPart = (r.parts / maxT) * barMax;
+            return '<text x="4" y="' + (y + 14) + '" fill="#f1f5f9" font-size="10.5" font-weight="700">' + esc(r.placa) + '</text>' +
+              '<rect x="78" y="' + y + '" width="' + wPrev.toFixed(1) + '" height="18" rx="3" fill="#15803d"/>' +
+              '<rect x="' + (78 + wPrev).toFixed(1) + '" y="' + y + '" width="' + wCorr.toFixed(1) + '" height="18" rx="3" fill="#d97706"/>' +
+              '<rect x="' + (78 + wPrev + wCorr).toFixed(1) + '" y="' + y + '" width="' + wPart.toFixed(1) + '" height="18" rx="3" fill="#1d4ed8"/>' +
+              '<text x="' + (84 + wPrev + wCorr + wPart).toFixed(1) + '" y="' + (y + 13) + '" fill="#94a3b8" font-size="10">' + esc(formatBRL(r.total)) + '</text>';
+          }).join("");
+        }
+      }
+
+      const periodFrom = document.getElementById("ordensDateFrom").value;
+      const periodTo = document.getElementById("ordensDateTo").value;
+      const periodTxt = "Período: " + (periodFrom ? formatDateBR(periodFrom) : "início") + " até " + (periodTo ? formatDateBR(periodTo) : "hoje");
+      const repStatusVal = document.getElementById("reportStatusFilter").value;
+      const scopeTxt = "Relação considera: " + (repStatusVal === "TODOS" ? "todas as OS" : repStatusVal === "ABERTA" ? "OS abertas" : "OS concluídas");
+      document.getElementById("reportPeriodLabel").textContent = periodTxt;
+      document.getElementById("reportScopeLabel").textContent = scopeTxt;
+      document.getElementById("printMetaLine").textContent = periodTxt + " · " + scopeTxt;
+      document.getElementById("printIssuedAt").textContent = new Date().toLocaleString("pt-BR");
+    }
+
+    function renderOrdensList() {
+      const rows = getFilteredOrders();
+      lastFilteredOrders = rows;
+      populateReportVehicleSelect(rows);
+      renderReportTables();
+      document.getElementById("ordensSummary").textContent = rows.length + " ordem(ns) de serviço exibida(s)";
+      const wrap = document.getElementById("ordensList"); wrap.innerHTML = "";
+      if (!rows.length) { wrap.innerHTML = '<div class="card card-pad" style="text-align:center;color:var(--ink-secondary);">Nenhuma OS encontrada.</div>'; return; }
+      rows.forEach(function (o) {
+        const oil = getOilInfo(o), pend = getPendingPartsCount(o), meta = categoryMeta(getOrderCategory(o)), cost = getOrderCostBreakdown(o);
+        const card = document.createElement("div"); card.className = "order-card";
+        card.innerHTML = '<div class="order-main"><div class="order-avatar">' + esc(o.placa.slice(0, 2)) + '</div><div style="flex:1;"><div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;"><span class="os-tag">' + esc(o.osCode) + '</span><span class="badge ' + meta.cls + '">' + esc(meta.label) + '</span><span class="order-owner">' + esc(o.apelido) + '</span></div><div class="order-tags"><span class="badge ' + oil.cls + '">' + oil.label + '</span><span class="badge b-slate">Total: ' + formatBRL(cost.total) + '</span></div></div></div><div class="order-right"><div class="plate"><div class="plate-top">BRASIL</div><div class="plate-code">' + esc(o.placa) + '</div></div><button class="btn btn-sm btn-primary js-open-os">Abrir OS</button></div>';
+        card.addEventListener("click", function () { openOrderDossier(o.id); });
+        card.querySelector(".js-open-os").addEventListener("click", function (e) { e.stopPropagation(); openOrderDossier(o.id); });
+        wrap.appendChild(card);
+      });
+    }
+
+    function getNextOsCode() {
+      let maxNum = 0;
+      (state.orders || []).forEach(function (o) { const n = parseInt(String(o.osCode || "").replace(/\D/g, ""), 10); if (!isNaN(n) && n > maxNum) maxNum = n; });
+      return "OS-" + String(maxNum + 1).padStart(3, "0");
+    }
+
+    function openNewOsModal() {
+      document.getElementById("newOsFolder").innerHTML = FOLDERS.map(function (f) { return '<option value="' + esc(f) + '">' + esc(f) + '</option>'; }).join("");
+      document.getElementById("crlvIdentifyList").innerHTML = VEHICLES.map(function (v) { return '<option value="' + esc(v.placa + " - " + v.apelido) + '"></option>'; }).join("");
+      document.getElementById("newOsCode").value = getNextOsCode();
+      document.getElementById("newOsIdentifyInput").value = "";
+      document.getElementById("newOsMatchedBanner").textContent = "Nenhum veículo do CRLV-e identificado ainda.";
+      document.getElementById("newOsPlate").value = "";
+      document.getElementById("newOsNickname").value = "";
+      const kmEl = document.getElementById("newOsKmAtual"); if (kmEl) kmEl.value = "0";
+      const dtEl = document.getElementById("newOsDate"); if (dtEl) dtEl.value = new Date().toISOString().slice(0, 10);
+      const dsEl = document.getElementById("newOsDesc"); if (dsEl) dsEl.value = "";
+      const pEl = document.getElementById("newOsUnitPrice");
+      if (pEl) { delete pEl.dataset.manualEdit; pEl.value = "0.00"; }
+      const ntEl = document.getElementById("newOsNotes"); if (ntEl) ntEl.value = "";
+      newOsDraftItems = [];
+      renderNewOsDraftItems();
+      descUserPicked = false;
+      descActiveIdx = -1;
+      const ddEl = document.getElementById("newOsDescDropdown"); if (ddEl) ddEl.style.display = "none";
+      renderStockHint("newOsStockHint", "", "", "newOsUnitPrice");
+      document.getElementById("newOsModal").classList.add("open");
+    }
+    function closeNewOsModal() { document.getElementById("newOsModal").classList.remove("open"); }
+    function toggleNewOsModeField() { document.getElementById("newOsSubmodeWrap").style.display = "none"; }
+    function matchVehicleFromIdentify() {
+      const raw = (document.getElementById("newOsIdentifyInput").value || "").trim().toUpperCase();
+      const plateToken = raw.split(" - ")[0].trim();
+      const v = VEHICLES.find(function (item) { return item.placa === plateToken || item.apelido.toUpperCase().indexOf(raw) >= 0; });
+      if (!v) return;
+      document.getElementById("newOsPlate").value = v.placa;
+      document.getElementById("newOsNickname").value = v.apelido;
+      document.getElementById("newOsFolder").value = v.pasta;
+      document.getElementById("newOsMatchedBanner").innerHTML = '<span class="badge b-green">CRLV-e identificado</span> <strong>' + esc(v.marca) + '</strong>';
+    }
+    function createNewOs() {
+      const osCode = (document.getElementById("newOsCode").value || "").trim() || getNextOsCode();
+      const rawType = document.getElementById("newOsType").value;
+      const type = rawType === "pecas" ? "pecas" : "revisao";
+      const submode = rawType === "corretiva" ? "corretiva" : "preventiva";
+      const placa = (document.getElementById("newOsPlate").value || "").trim().toUpperCase();
+      const apelido = (document.getElementById("newOsNickname").value || "").trim().toUpperCase();
+      const pasta = document.getElementById("newOsFolder").value || "DIVERSOS";
+      const kmAtual = Number((document.getElementById("newOsKmAtual") && document.getElementById("newOsKmAtual").value) || 0);
+      const date = (document.getElementById("newOsDate") && document.getElementById("newOsDate").value) || new Date().toISOString().slice(0, 10);
+      const desc = ((document.getElementById("newOsDesc") && document.getElementById("newOsDesc").value) || "").trim();
+      const unitPrice = Math.max(0, Number((document.getElementById("newOsUnitPrice") && document.getElementById("newOsUnitPrice").value) || 0));
+      const notes = ((document.getElementById("newOsNotes") && document.getElementById("newOsNotes").value) || "").trim();
+      if (!placa || !apelido) { showToast("Informe placa e apelido."); return; }
+      const combinedDraft = newOsDraftItems.slice();
+      if (desc) {
+        combinedDraft.push({ id:"it_" + Date.now(), mode:submode, qty:1, desc:desc, unitPrice:unitPrice });
+      }
+      const items = [], parts = [], filters = [];
+      combinedDraft.forEach(function (d, idx) {
+        const itemObj = { id: d.id || ("it_" + Date.now() + "_" + idx), mode: d.mode || submode, date: date, qty: Math.max(1, Number(d.qty || 1)), desc: d.desc, unitPrice: Math.max(0, Number(d.unitPrice || 0)) };
+        items.push(itemObj);
+        if (isFilterDescription(itemObj.desc)) {
+          filters.push(itemObj);
+        } else {
+          parts.push({ id: "p_" + Date.now() + "_" + idx, name: itemObj.desc, qty: itemObj.qty, unitPrice: itemObj.unitPrice, done: false });
+        }
+      });
+      const hasParts = parts.length > 0 || rawType === "pecas";
+      const hasFilters = filters.length > 0;
+      const defaultTab = (hasParts && !hasFilters) ? "pecas" : "revisao";
+      const newOrder = {
+        id:"os_" + Date.now(), osCode:osCode, type:type, submode:submode, statusOs:"aberta",
+        data:date, crlvIdentified:Boolean(findVehicleByPlaca(placa)), placa:placa, apelido:apelido, pasta:pasta,
+        kmAtual:kmAtual, kmProx:0, parts:parts, filters:filters, defaultTab:defaultTab,
+        insp:{ pneus:"ok", freios:"ok", eletrica:"ok", suspensao:"ok", fluidos:"ok", doc:"ok" },
+        inspSheet:{ mode:submode, date:date, items:items, pendencias:notes }
+      };
+      state.orders.push(newOrder);
+      saveState(osCode + " criada");
+      closeNewOsModal();
+      if (currentScreen === "ordens") renderOrdensList();
+      openOrderDossier(newOrder.id);
+    }
+
+    function openOrderDossier(orderId) {
+      const o = getOrderById(orderId); if (!o) return;
+      currentOrderId = orderId;
+      currentDtab = o.defaultTab || (getOrderCategory(o) === "pecas" ? "pecas" : "revisao");
+      document.querySelectorAll(".mtab").forEach(function (t) { t.classList.toggle("active", t.getAttribute("data-dtab") === currentDtab); });
+      currentInspSubtab = getOrderCategory(o) === "corretiva" ? "corretiva" : "preventiva";
+      document.getElementById("dmTitle").textContent = o.osCode + " · " + o.apelido + " · " + o.placa;
+      document.getElementById("dmSub").textContent = "Pasta: " + o.pasta;
+      syncStatusBtn(o);
+      renderDossierBody();
+      document.getElementById("dossierModal").classList.add("open");
+    }
+    function closeDossier() { document.getElementById("dossierModal").classList.remove("open"); currentOrderId = null; }
+    function switchDtab(tab) { currentDtab = tab; document.querySelectorAll(".mtab").forEach(function (t) { t.classList.toggle("active", t.getAttribute("data-dtab") === tab); }); renderDossierBody(); }
+    function deleteCurrentOrder() {
+      if (!currentOrderId) return;
+      state.orders = state.orders.filter(function (o) { return o.id !== currentOrderId; });
+      saveState("OS excluída"); closeDossier();
+      if (currentScreen === "ordens") renderOrdensList();
+    }
+    function saveDossierChanges() {
+      const o = getOrderById(currentOrderId); if (!o) return;
+      const kmEl = document.getElementById("inspKmAtual"), nextEl = document.getElementById("inspNextKm"), pendEl = document.getElementById("inspPendencias");
+      if (kmEl) o.kmAtual = Number(kmEl.value || 0);
+      if (nextEl) o.kmProx = Number(nextEl.value || 0);
+      if (pendEl && o.inspSheet) o.inspSheet.pendencias = pendEl.value;
+      saveState("OS salva");
+      if (currentScreen === "ordens") renderOrdensList();
+    }
+    function syncOrderPartsFromSheet(o) {
+      const sheet = o.inspSheet || { items:[] };
+      const prevMap = {};
+      (o.parts || []).forEach(function (p) { prevMap[normMatch(p.name)] = Boolean(p.done); });
+      const filters = [];
+      const parts = [];
+      (sheet.items || []).forEach(function (it, i) {
+        if (isFilterDescription(it.desc)) {
+          filters.push(it);
+        } else {
+          parts.push({
+            id: it.id || ("p_" + i),
+            name: it.desc,
+            qty: Math.max(1, Number(it.qty || 1)),
+            unitPrice: Number(it.unitPrice || 0),
+            done: Boolean(prevMap[normMatch(it.desc)])
+          });
+        }
+      });
+      o.filters = filters;
+      o.parts = parts;
+    }
+
+    function renderDossierBody() {
+      const o = getOrderById(currentOrderId); if (!o) return;
+      const body = document.getElementById("dossierBody");
+      const sheet = o.inspSheet || { mode:"preventiva", date:o.data, items:[], pendencias:"" };
+      o.inspSheet = sheet;
+      o.parts = Array.isArray(o.parts) ? o.parts : [];
+      o.filters = Array.isArray(o.filters) ? o.filters : [];
+
+      if (currentDtab === "pecas") {
+        const partItems = sheet.items.filter(function (it) { return !isFilterDescription(it.desc); });
+        const rowsHtml = partItems.length
+          ? partItems.map(function (it) {
+              const realIdx = sheet.items.indexOf(it);
+              const sub = Math.max(1, Number(it.qty || 1)) * Number(it.unitPrice || 0);
+              const stk = evaluateStockStatus(it.desc, o.placa);
+              const stkBadge = stk.found
+                ? '<span class="badge ' + (stk.available > 0 ? "b-green" : "b-amber") + '">Estoque: ' + stk.available + ' un</span>'
+                : '<span class="badge b-slate">Avulsa</span>';
+              return '<div class="item-row"><div><strong>' + esc(it.desc) + '</strong> ' + stkBadge + '<div style="font-size:11.5px;color:var(--ink-tertiary);">' + esc(it.mode || "preventiva") + ' · ' + formatBRL(it.unitPrice || 0) + '/un</div></div><div style="display:flex;align-items:center;gap:8px;"><span class="item-qty">' + (it.qty || 1) + '×</span><span class="mono" style="font-weight:700;">' + formatBRL(sub) + '</span><button class="btn btn-sm btn-red js-del-item" data-idx="' + realIdx + '">×</button></div></div>';
+            }).join("")
+          : '<div style="font-size:13px;color:var(--ink-tertiary);">Nenhuma peça nesta OS. Adicione abaixo (filtros ficam na aba Revisão).</div>';
+        body.innerHTML =
+          '<div class="insp-card">' +
+            '<div style="font-size:12.5px;color:var(--ink-secondary);">Adicione peças para esta OS. Se digitar um filtro (ex.: <em>Filtro de ar — Ref.: ARS9840</em>), ele será direcionado para <strong>Revisão</strong>.</div>' +
+            '<div class="insp-add-grid">' +
+              '<div><label class="field-label">Tipo</label><select class="select" id="dItemMode"><option value="preventiva">Preventiva</option><option value="corretiva">Corretiva</option></select></div>' +
+              '<div><label class="field-label">Qtd.</label><input type="number" min="1" class="input mono" id="dItemQty" value="1" /></div>' +
+              '<div><label class="field-label">Descrição da Peça</label><input class="input" id="dItemDesc" list="dossierPartsList" placeholder="Ex.: Conexão 8 para 10, Pastilha..." /><datalist id="dossierPartsList">' + (state.stock || []).map(function (s) { return '<option value="' + esc(s.name + (s.spec ? " " + s.spec : "")) + '"></option>'; }).join("") + '</datalist></div>' +
+              '<div><label class="field-label">Vlr. Unit.</label><input type="number" min="0" step="0.01" class="input mono" id="dItemPrice" value="0.00" /></div>' +
+              '<div style="padding-top:20px;"><button class="btn btn-sm btn-primary" id="dAddItemBtn">+ Peça</button></div>' +
+            '</div>' +
+            '<div class="items-list">' + rowsHtml + '</div>' +
+            '<div class="summary-strip"><strong>Total da OS:</strong> <span class="mono">' + formatBRL(getOrderCostBreakdown(o).total) + '</span></div>' +
+          '</div>';
+        body.querySelectorAll(".js-del-item").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            sheet.items.splice(Number(btn.getAttribute("data-idx")), 1);
+            syncOrderPartsFromSheet(o);
+            saveState("Peça removida");
+            renderDossierBody();
+          });
+        });
+        document.getElementById("dAddItemBtn").addEventListener("click", function () {
+          const desc = (document.getElementById("dItemDesc").value || "").trim();
+          if (!desc) { showToast("Informe a descrição da peça."); return; }
+          const qty = Math.max(1, Number(document.getElementById("dItemQty").value || 1));
+          const price = Math.max(0, Number(document.getElementById("dItemPrice").value || 0));
+          const mode = document.getElementById("dItemMode").value;
+          sheet.items.push({ id:"it_" + Date.now(), mode:mode, date:o.data, qty:qty, desc:desc, unitPrice:price });
+          syncOrderPartsFromSheet(o);
+          saveState(isFilterDescription(desc) ? "Filtro enviado para Revisão" : "Peça adicionada");
+          if (isFilterDescription(desc)) switchDtab("revisao"); else renderDossierBody();
+        });
+        return;
+      }
+
+      if (currentDtab === "diagramas") {
+        o.insp = o.insp || { pneus:"ok", freios:"ok", eletrica:"ok", suspensao:"ok", fluidos:"ok", doc:"ok" };
+        const colorFor = function (k) { return k === "crit" ? "#dc2626" : k === "warn" ? "#d97706" : "#15803d"; };
+        body.innerHTML =
+          '<div class="svg-box">' +
+            '<div style="font-size:13px;font-weight:700;margin-bottom:8px;">Diagrama Estrutural &amp; Inspeção (' + esc(o.placa) + ') — clique nos pontos ou botões</div>' +
+            '<svg viewBox="0 0 640 160" style="width:100%;max-height:175px;margin-bottom:10px;">' +
+              '<rect x="30" y="38" width="135" height="72" rx="12" fill="#1e293b" stroke="#22c55e" stroke-width="2" />' +
+              '<rect x="175" y="48" width="415" height="52" rx="8" fill="#161920" stroke="#22c55e" stroke-width="2" />' +
+              '<g class="svg-node" data-insp="fluidos"><circle cx="95" cy="74" r="14" fill="' + colorFor(o.insp.fluidos) + '" /><text x="95" y="78" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">MOT</text></g>' +
+              '<g class="svg-node" data-insp="eletrica"><circle cx="142" cy="54" r="10" fill="' + colorFor(o.insp.eletrica) + '" /><text x="142" y="58" text-anchor="middle" fill="#fff" font-size="8" font-weight="700">EL</text></g>' +
+              '<g class="svg-node" data-insp="pneus"><circle cx="115" cy="118" r="16" fill="' + colorFor(o.insp.pneus) + '" /><text x="115" y="122" text-anchor="middle" fill="#fff" font-size="9" font-weight="700">P1</text></g>' +
+              '<g class="svg-node" data-insp="freios"><circle cx="285" cy="118" r="16" fill="' + colorFor(o.insp.freios) + '" /><text x="285" y="122" text-anchor="middle" fill="#fff" font-size="9" font-weight="700">FR</text></g>' +
+              '<g class="svg-node" data-insp="suspensao"><circle cx="485" cy="118" r="16" fill="' + colorFor(o.insp.suspensao) + '" /><text x="485" y="122" text-anchor="middle" fill="#fff" font-size="9" font-weight="700">SU</text></g>' +
+              '<g class="svg-node" data-insp="doc"><circle cx="555" cy="74" r="13" fill="' + colorFor(o.insp.doc) + '" /><text x="555" y="78" text-anchor="middle" fill="#fff" font-size="9" font-weight="700">DOC</text></g>' +
+            '</svg>' +
+            '<div class="list-stack">' +
+              INSPECTION_ITEMS.map(function (it) {
+                const st = o.insp[it.id] || "ok";
+                return '<div class="insp-row"><div><strong>' + esc(it.label) + '</strong><div style="font-size:12px;color:var(--ink-secondary);">' + esc(it.desc) + '</div></div><div class="insp-opts">' +
+                  ["ok","warn","crit"].map(function (k) {
+                    const lbl = k === "ok" ? "OK" : k === "warn" ? "Atenção" : "Crítico";
+                    return '<button class="insp-opt ' + k + (st === k ? " active" : "") + '" data-insp="' + it.id + '" data-val="' + k + '">' + lbl + '</button>';
+                  }).join("") +
+                '</div></div>';
+              }).join("") +
+            '</div>' +
+          '</div>';
+        body.querySelectorAll(".svg-node").forEach(function (g) {
+          g.addEventListener("click", function () {
+            const key = g.getAttribute("data-insp");
+            const order = ["ok","warn","crit"];
+            o.insp[key] = order[(order.indexOf(o.insp[key] || "ok") + 1) % order.length];
+            saveState("Diagrama atualizado");
+            renderDossierBody();
+          });
+        });
+        body.querySelectorAll(".insp-opt").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            o.insp[btn.getAttribute("data-insp")] = btn.getAttribute("data-val");
+            saveState("Inspeção atualizada");
+            renderDossierBody();
+          });
+        });
+        return;
+      }
+
+      if (currentDtab === "fotos") {
+        const photo = (state.photos || {})[o.placa];
+        body.innerHTML =
+          '<div class="insp-card">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
+              '<div><strong>Fotos do Veículo</strong> · <span class="mono">' + esc(o.placa) + '</span></div>' +
+              '<div style="display:flex;gap:6px;">' +
+                '<button class="btn btn-sm btn-soft" id="dmCameraPhotoBtn">Câmera</button>' +
+                '<button class="btn btn-sm btn-primary" id="dmUploadPhotoBtn">Galeria</button>' +
+                (photo ? '<button class="btn btn-sm btn-red" id="dmRemovePhotoBtn">Remover</button>' : '') +
+              '</div>' +
+            '</div>' +
+            (photo ? '<img class="photo-preview" src="' + photo + '" alt="Foto do veículo" />' : '<div style="font-size:13px;color:var(--ink-tertiary);">Nenhuma foto anexada para ' + esc(o.placa) + '. Use Câmera ou Galeria.</div>') +
+          '</div>';
+        document.getElementById("dmCameraPhotoBtn").addEventListener("click", function () {
+          pendingPhotoPlaca = o.placa;
+          document.getElementById("cameraInput").click();
+        });
+        document.getElementById("dmUploadPhotoBtn").addEventListener("click", function () {
+          pendingPhotoPlaca = o.placa;
+          document.getElementById("galleryInput").click();
+        });
+        const rmBtn = document.getElementById("dmRemovePhotoBtn");
+        if (rmBtn) {
+          rmBtn.addEventListener("click", function () {
+            delete state.photos[o.placa];
+            saveState("Foto removida");
+            renderDossierBody();
+          });
+        }
+        return;
+      }
+
+      const filterItems = sheet.items.filter(function (it) { return isFilterDescription(it.desc); });
+      const itemsSummary = filterItems.length
+        ? filterItems.map(function (it) {
+            const realIdx = sheet.items.indexOf(it);
+            return '<div class="item-row"><div><strong>' + esc(it.desc) + '</strong></div><div style="display:flex;align-items:center;gap:8px;"><span class="item-qty">' + (it.qty || 1) + '× · ' + formatBRL(it.unitPrice || 0) + '</span><button class="btn btn-sm btn-red js-del-flt" data-idx="' + realIdx + '">×</button></div></div>';
+          }).join("")
+        : '<div style="font-size:12.5px;color:var(--ink-tertiary);">Nenhum filtro/revisão registrado nesta OS.</div>';
+
+      body.innerHTML =
+        '<div class="insp-sheet">' +
+          '<div class="insp-card">' +
+            '<div class="insp-metrics-grid">' +
+              '<div><label class="field-label">KM Atual</label><input type="number" class="input mono" id="inspKmAtual" value="' + (o.kmAtual || 0) + '" /></div>' +
+              '<div><label class="field-label">Próxima Troca</label><input type="number" class="input mono" id="inspNextKm" value="' + (o.kmProx || 0) + '" /></div>' +
+              '<div><label class="field-label">Data</label><input type="date" class="input" value="' + esc(o.data || "") + '" readonly /></div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="insp-card">' +
+            '<div class="field-label">Filtros / Revisão da OS</div>' +
+            '<div class="insp-add-grid" style="grid-template-columns:1fr 115px auto;margin-bottom:6px;">' +
+              '<div class="autocomplete-wrap">' +
+                '<input class="input" id="dFilterDesc" autocomplete="off" placeholder="Digite filtro ou peça (ex.: filtro de ar 1, óleo, ARS9838)..." />' +
+                '<ul class="autocomplete-list" id="dFilterDropdown" style="display:none;" role="listbox"></ul>' +
+              '</div>' +
+              '<div><input type="number" min="0" step="0.01" class="input mono" id="dFilterPrice" value="0.00" /></div>' +
+              '<button class="btn btn-sm btn-primary" id="dAddFilterBtn">+ Filtro</button>' +
+            '</div>' +
+            '<div class="stock-hint none" id="dFilterStockHint" style="margin-bottom:8px;">Estoque: —</div>' +
+            '<div class="items-list">' + itemsSummary + '</div>' +
+          '</div>' +
+          '<div class="insp-card">' +
+            '<label class="field-label">Pendências / Observações</label>' +
+            '<textarea class="textarea" id="inspPendencias" rows="3">' + esc(sheet.pendencias || "") + '</textarea>' +
+          '</div>' +
+        '</div>';
+
+      body.querySelectorAll(".js-del-flt").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          sheet.items.splice(Number(btn.getAttribute("data-idx")), 1);
+          syncOrderPartsFromSheet(o);
+          saveState("Filtro removido");
+          renderDossierBody();
+        });
+      });
+      const dFilterInput = document.getElementById("dFilterDesc");
+      const dFilterPrice = document.getElementById("dFilterPrice");
+      const dFilterDd = document.getElementById("dFilterDropdown");
+      let dFilterResults = [];
+      let dFilterActive = 0;
+
+      function formatStockLine(desc, refCode, price) {
+        const hit = resolveStockForDescription(refCode || desc, o.placa) || resolveStockForDescription(desc, o.placa);
+        if (!hit) {
+          return { text: "none", cls: "none", price: price };
+        }
+        const avail = Math.max(0, Number(hit.qty || 0) - getReservedQtyBySku(hit.code));
+        const statusTxt = avail > 0 ? "Tem no estoque" : "Sem estoque";
+        const unitPrice = Number(hit.unitPrice || price || 0);
+        const label = "1x " + (desc || hit.name) + (hit.code ? "  " + hit.code : "") + "  " + statusTxt + "  " + formatBRL(unitPrice);
+        return { text: label, cls: avail > 0 ? "ok" : "warn", price: unitPrice };
+      }
+
+      function renderDFilterDropdown() {
+        const q = (dFilterInput.value || "").trim();
+        const matches = (state.filters || []).filter(function (f) {
+          return matchFilterToVehicle(f.familia, o.placa, o.apelido);
+        });
+        const pool = matches.length ? matches : (state.filters || []);
+        const entries = [];
+        pool.forEach(function (f) {
+          const pairs = [
+            ["Filtro de óleo", f.fOleo, "lub"],
+            ["Filtro de ar 1", f.arPrim, "ar1"],
+            ["Filtro de ar 2", f.arInt, "ar2"],
+            ["Filtro de comb. 1", f.combPrim, "c1"],
+            ["Filtro de comb. 2", f.combSec, "c2"],
+            ["Desumidificador", f.desum, "des"],
+            ["Direção hid.", f.dirHid, "dir"]
+          ];
+          pairs.forEach(function (p) {
+            const val = String(p[1] || "").trim();
+            if (!val || val === "-" || /validar/i.test(val) || /sem secund/i.test(val)) return;
+            const codeClean = val.replace(/\s*\(.*?\)\s*/g, "").trim();
+            const stockInfo = formatStockLine(p[0], codeClean, 0);
+            const hay = normalizeSearchText(p[0] + " " + val + " " + f.familia + " " + stockInfo.text);
+            const qTokens = normalizeSearchText(q).split(/\s+/).filter(Boolean);
+            if (qTokens.length && !qTokens.every(function (t) { return hay.indexOf(t) >= 0; })) return;
+            entries.push({
+              title: p[0] + " — Ref.: " + val,
+              sub: (matches.length ? "Veículo: " : "Catálogo: ") + f.familia,
+              stockText: stockInfo.text,
+              stockCls: stockInfo.cls,
+              price: stockInfo.price
+            });
+          });
+        });
+        dFilterResults = entries.slice(0, 10);
+        if (!dFilterResults.length) { dFilterDd.style.display = "none"; return; }
+        if (dFilterActive >= dFilterResults.length) dFilterActive = 0;
+        dFilterDd.innerHTML = dFilterResults.map(function (it, idx) {
+          return '<li class="autocomplete-item' + (idx === dFilterActive ? " active" : "") + '" data-idx="' + idx + '">' +
+            '<div><strong>' + esc(it.title) + '</strong><br><small>' + esc(it.sub) + '</small></div>' +
+            '<span class="mono" style="white-space:nowrap;font-weight:700;">' + esc(it.stockText) + '</span>' +
+          '</li>';
+        }).join("");
+        dFilterDd.style.display = "block";
+        dFilterDd.querySelectorAll(".autocomplete-item").forEach(function (li) {
+          li.addEventListener("mousedown", function (e) {
+            e.preventDefault();
+            const pick = dFilterResults[Number(li.getAttribute("data-idx"))];
+            if (!pick) return;
+            dFilterInput.value = pick.title;
+            if (pick.price > 0 && !dFilterPrice.dataset.manualEdit) dFilterPrice.value = Number(pick.price).toFixed(2);
+            const hint = document.getElementById("dFilterStockHint");
+            if (hint) { hint.className = "stock-hint " + pick.stockCls; hint.textContent = pick.stockText; }
+            dFilterDd.style.display = "none";
+          });
+        });
+      }
+
+      dFilterPrice.addEventListener("input", function () { this.dataset.manualEdit = "1"; });
+      dFilterInput.addEventListener("focus", function () { dFilterActive = 0; renderDFilterDropdown(); });
+      dFilterInput.addEventListener("input", function () {
+        dFilterActive = 0;
+        renderDFilterDropdown();
+        const info = formatStockLine(this.value, "", Number(dFilterPrice.value || 0));
+        const hint = document.getElementById("dFilterStockHint");
+        if (hint) { hint.className = "stock-hint " + info.cls; hint.textContent = info.text; }
+        if (info.price > 0 && !dFilterPrice.dataset.manualEdit) dFilterPrice.value = Number(info.price).toFixed(2);
+      });
+      dFilterInput.addEventListener("blur", function () { setTimeout(function () { dFilterDd.style.display = "none"; }, 140); });
+
+      document.getElementById("dAddFilterBtn").addEventListener("click", function () {
+        let desc = (dFilterInput.value || "").trim();
+        if (!desc) { showToast("Informe o filtro."); return; }
+        if (!isFilterDescription(desc)) desc = "Filtro — " + desc;
+        const price = Math.max(0, Number(dFilterPrice.value || 0));
+        sheet.items.push({ id:"it_" + Date.now(), mode:o.submode || "preventiva", date:o.data, qty:1, desc:desc, unitPrice:price });
+        syncOrderPartsFromSheet(o);
+        saveState("Filtro adicionado");
+        renderDossierBody();
+      });
+    }
+
+    function parseLubType(v) {
+      const u = String(v || "").toUpperCase();
+      if (u.indexOf("VALIDAR") >= 0) return "Validar chassi";
+      if (u.indexOf("3X") >= 0 || u.indexOf("LUB") >= 0) return "Kit 3x Externo";
+      if (u.indexOf("PEL") === 0 || u.indexOf("WOE") === 0) return "Interno (Refil)";
+      return "Externo (Blindado)";
+    }
+
+    function selectTecfilCode(code) {
+      const clean = String(code || "").replace(/\s*\(.*?\)\s*/g, "").trim().toUpperCase();
+      if (!clean || clean === "-" || clean.indexOf("VALIDAR") >= 0) return;
+      selectedTecfilCode = clean;
+      renderTecfilCodesTable();
+      renderTecfilInspector();
+    }
+
+    function renderTecfilInspector() {
+      const spec = TECFIL_SPECS[selectedTecfilCode];
+      const usedIn = (state.filters || []).filter(function (f) {
+        return [f.fOleo, f.combPrim, f.combSec, f.arPrim, f.arInt, f.desum, f.dirHid].join(" ").toUpperCase().indexOf(selectedTecfilCode) >= 0;
+      }).map(function (f) { return f.familia; });
+      document.getElementById("tecfilSpecTitle").textContent = selectedTecfilCode + (spec ? " · " + spec.desc : "");
+      document.getElementById("tecfilSpecBody").innerHTML = '<div><strong>Função:</strong> ' + esc(spec ? spec.func : "-") + '</div><div><strong>Elemento:</strong> ' + esc(spec ? spec.elem : "-") + '</div><div><strong>Dimensão:</strong> <span class="mono">' + esc(spec ? spec.dim : "-") + '</span></div><div><strong>Uso:</strong> ' + (usedIn.length ? esc(usedIn.join(", ")) : "Catálogo base") + '</div>';
+      document.getElementById("tecfilSimilarBody").innerHTML = '<div><strong>OEM / Similar:</strong></div><div style="margin-top:4px;">' + esc(spec ? spec.orig : "-") + '</div>';
+    }
+
+    function renderTecfilCodesTable() {
+      const tbody = document.getElementById("tecfilCodesBody");
+      tbody.innerHTML = Object.keys(TECFIL_SPECS).map(function (c) {
+        const item = TECFIL_SPECS[c], active = c === selectedTecfilCode;
+        return '<tr style="cursor:pointer;' + (active ? "background:var(--accent-soft);font-weight:700;" : "") + '" data-tcode="' + esc(c) + '"><td class="mono"><a href="javascript:void(0)" style="color:var(--info);font-weight:700;text-decoration:none;">' + esc(c) + '</a></td><td>' + esc(item.desc) + '</td><td class="mono">' + esc(item.dim) + '</td></tr>';
+      }).join("");
+      tbody.querySelectorAll("tr[data-tcode]").forEach(function (tr) { tr.addEventListener("click", function () { selectTecfilCode(tr.getAttribute("data-tcode")); }); });
+    }
+
+    function renderRevisaoView() {
+      renderTecfilCodesTable();
+      renderTecfilInspector();
+      const tbody = document.getElementById("filterCatalogBody"); tbody.innerHTML = "";
+      const q = normMatch(document.getElementById("revisaoSearchInput").value || "");
+      const tFilter = document.getElementById("revisaoTypeFilter").value || "TODOS";
+      let shown = 0;
+      state.filters.forEach(function (f, i) {
+        const lubTipo = f.lubTipo || parseLubType(f.fOleo);
+        const hay = normMatch([f.familia, f.oleo, f.km, lubTipo, f.fOleo, f.combPrim, f.combSec, f.arPrim, f.arInt, f.desum, f.dirHid, f.obs].join(" "));
+        if (tFilter !== "TODOS" && lubTipo !== tFilter) return;
+        if (q && hay.indexOf(q) < 0) return;
+        shown++;
+        const isEditing = editingFilterIndex === i;
+        const badgeCls = lubTipo.indexOf("Interno") >= 0 ? "b-green" : lubTipo.indexOf("Kit") >= 0 ? "b-blue" : lubTipo.indexOf("Validar") >= 0 ? "b-amber" : "b-slate";
+        const tr = document.createElement("tr");
+        if (isEditing) {
+          tr.innerHTML =
+            '<td><input class="input-inline" data-k="familia" value="' + esc(f.familia) + '" /></td>' +
+            '<td><input class="input-inline" data-k="oleo" value="' + esc(f.oleo) + '" style="margin-bottom:4px;" /><input class="input-inline" data-k="km" value="' + esc(f.km) + '" /></td>' +
+            '<td><select class="input-inline" data-k="lubTipo">' + ["Interno (Refil)", "Externo (Blindado)", "Kit 3x Externo", "Validar chassi"].map(function (opt) { return '<option value="' + opt + '"' + (lubTipo === opt ? " selected" : "") + '>' + opt + '</option>'; }).join("") + '</select></td>' +
+            '<td><input class="input-inline" data-k="fOleo" value="' + esc(f.fOleo) + '" /></td>' +
+            '<td><input class="input-inline" data-k="combPrim" value="' + esc(f.combPrim) + '" /></td>' +
+            '<td><input class="input-inline" data-k="combSec" value="' + esc(f.combSec) + '" /></td>' +
+            '<td><input class="input-inline" data-k="arPrim" value="' + esc(f.arPrim) + '" /></td>' +
+            '<td><input class="input-inline" data-k="arInt" value="' + esc(f.arInt) + '" /></td>' +
+            '<td><input class="input-inline" data-k="desum" value="' + esc(f.desum) + '" style="margin-bottom:4px;" /><input class="input-inline" data-k="dirHid" value="' + esc(f.dirHid) + '" /></td>' +
+            '<td><input class="input-inline" data-k="obs" value="' + esc(f.obs) + '" /></td>' +
+            '<td style="display:flex;gap:4px;"><button class="btn btn-sm btn-primary js-save">Salvar</button><button class="btn btn-sm js-cancel">×</button></td>';
+          tr.querySelector(".js-save").addEventListener("click", function () {
+            tr.querySelectorAll("[data-k]").forEach(function (el) { f[el.getAttribute("data-k")] = el.value.trim(); });
+            editingFilterIndex = null; saveState("Aplicação atualizada"); renderRevisaoView();
+          });
+          tr.querySelector(".js-cancel").addEventListener("click", function () { editingFilterIndex = null; renderRevisaoView(); });
+        } else {
+          tr.innerHTML =
+            '<td style="font-weight:700;color:#f8fafc;white-space:nowrap;">' + esc(f.familia || "") + '</td>' +
+            '<td class="mono" style="white-space:nowrap;">' + esc(f.oleo || "-") + '<br><span style="color:var(--ink-tertiary);font-size:11px;">' + esc(f.km || "-") + '</span></td>' +
+            '<td><span class="badge ' + badgeCls + '">' + esc(lubTipo) + '</span></td>' +
+            '<td><a href="javascript:void(0)" class="js-pick mono" data-code="' + esc(f.fOleo || "") + '" style="color:var(--accent-bright);font-weight:700;text-decoration:underline;">' + esc(f.fOleo || "-") + '</a></td>' +
+            '<td><a href="javascript:void(0)" class="js-pick mono" data-code="' + esc(f.combPrim || "") + '" style="color:var(--accent-bright);font-weight:700;text-decoration:underline;">' + esc(f.combPrim || "-") + '</a></td>' +
+            '<td class="mono">' + esc(f.combSec || "-") + '</td>' +
+            '<td><a href="javascript:void(0)" class="js-pick mono" data-code="' + esc(f.arPrim || "") + '" style="color:var(--accent-bright);font-weight:700;text-decoration:underline;">' + esc(f.arPrim || "-") + '</a></td>' +
+            '<td class="mono">' + esc(f.arInt || "-") + '</td>' +
+            '<td class="mono">' + esc(f.desum || "-") + '<br><span style="color:var(--ink-tertiary);font-size:11px;">' + esc(f.dirHid || "-") + '</span></td>' +
+            '<td>' + esc(f.obs || "-") + '</td>' +
+            '<td style="display:flex;gap:4px;"><button class="btn btn-sm btn-soft js-edit">Editar</button><button class="btn btn-sm btn-red js-del">×</button></td>';
+          tr.querySelectorAll(".js-pick").forEach(function (lnk) { lnk.addEventListener("click", function () { selectTecfilCode(lnk.getAttribute("data-code")); }); });
+          tr.querySelector(".js-edit").addEventListener("click", function () { editingFilterIndex = i; renderRevisaoView(); });
+          tr.querySelector(".js-del").addEventListener("click", function () { state.filters.splice(i, 1); if (editingFilterIndex === i) editingFilterIndex = null; saveState("Referência removida"); renderRevisaoView(); });
+        }
+        tbody.appendChild(tr);
+      });
+      document.getElementById("revisaoCountBadge").textContent = shown + " veículo(s)";
+    }
+
+    function renderEstoqueView() {
+      const tbody = document.getElementById("estoqueBody"); tbody.innerHTML = "";
+      const q = normMatch((document.getElementById("estoqueSearchInput") && document.getElementById("estoqueSearchInput").value) || "");
+      const rows = (state.stock || []).filter(function (s) {
+        if (!q) return true;
+        return normMatch([s.code, s.name, s.spec, s.loc, s.unit].join(" ")).indexOf(q) >= 0;
+      });
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--ink-tertiary);">Nenhum item no estoque.</td></tr>';
+        return;
+      }
+      rows.forEach(function (s) {
+        const realIdx = state.stock.indexOf(s);
+        const res = getReservedQtyBySku(s.code), avail = Math.max(0, Number(s.qty || 0) - res);
+        const tr = document.createElement("tr");
+        tr.innerHTML =
+          '<td class="mono"><strong>' + esc(s.code) + '</strong></td>' +
+          '<td>' + esc(s.name) + '</td>' +
+          '<td>' + esc(s.spec || "-") + '</td>' +
+          '<td class="mono">' + s.qty + '</td>' +
+          '<td class="mono">' + res + '</td>' +
+          '<td><span class="badge ' + (avail <= s.min ? "b-amber" : "b-green") + '">' + avail + '</span></td>' +
+          '<td class="mono">' + formatBRL(s.unitPrice) + '</td>' +
+          '<td>' + esc(s.loc || "-") + '</td>' +
+          '<td style="white-space:nowrap;display:flex;gap:4px;">' +
+            '<button class="btn btn-sm btn-soft js-inc" title="+1">+</button>' +
+            '<button class="btn btn-sm js-dec" title="-1">-</button>' +
+            '<button class="btn btn-sm btn-red js-rm" title="Excluir">×</button>' +
+          '</td>';
+        tr.querySelector(".js-inc").addEventListener("click", function () { s.qty = Number(s.qty || 0) + 1; saveState("Saldo atualizado"); renderEstoqueView(); });
+        tr.querySelector(".js-dec").addEventListener("click", function () { s.qty = Math.max(0, Number(s.qty || 0) - 1); saveState("Saldo atualizado"); renderEstoqueView(); });
+        tr.querySelector(".js-rm").addEventListener("click", function () { state.stock.splice(realIdx, 1); saveState("Item removido"); renderEstoqueView(); });
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderPecasView() {
+      populatePecasVehicleSelect();
+      const board = document.getElementById("pendingPartsBoard"); board.innerHTML = "";
+      const vehId = (document.getElementById("pecasVehicleFilter") && document.getElementById("pecasVehicleFilter").value) || "TODOS";
+      const q = normMatch((document.getElementById("pecasSearchInput") && document.getElementById("pecasSearchInput").value) || "");
+      let count = 0;
+      (state.orders || []).forEach(function (o) {
+        if (vehId !== "TODOS" && o.id !== vehId) return;
+        (o.parts || []).forEach(function (p) {
+          if (p.done) return;
+          const hay = normMatch([o.osCode, o.placa, o.apelido, o.pasta, p.name].join(" "));
+          if (q && hay.indexOf(q) < 0) return;
+          count++;
+          const row = document.createElement("div"); row.className = "insp-row";
+          row.innerHTML =
+            '<div><strong>' + esc(o.osCode) + '</strong> · <span class="mono">' + esc(o.placa) + '</span> ' + esc(o.apelido) + ' — ' + (p.qty || 1) + '× ' + esc(p.name) + ' <span class="mono" style="color:var(--ink-tertiary);">(' + formatBRL((p.qty || 1) * (p.unitPrice || 0)) + ')</span></div>' +
+            '<div style="display:flex;gap:6px;">' +
+              '<button class="btn btn-sm btn-soft js-done">Concluir</button>' +
+              '<button class="btn btn-sm btn-primary js-open">Abrir OS</button>' +
+            '</div>';
+          row.querySelector(".js-done").addEventListener("click", function () { p.done = true; saveState("Peça marcada como atendida"); renderPecasView(); });
+          row.querySelector(".js-open").addEventListener("click", function () { openOrderDossier(o.id); });
+          board.appendChild(row);
+        });
+      });
+      document.getElementById("pecasPendingBadge").textContent = count + " pendente(s)";
+      if (!count) board.innerHTML = '<div style="color:var(--ink-tertiary);font-size:13px;">Nenhuma peça pendente.</div>';
+    }
+
+    function renderPhotosView() {
+      const list = document.getElementById("photosList"); list.innerHTML = "";
+      document.getElementById("fotosSavedBadge").textContent = Object.keys(state.photos || {}).length + " salva(s)";
+      VEHICLES.forEach(function (v, idx) {
+        const card = document.createElement("div"); card.className = "photo-row-card";
+        card.innerHTML = '<div class="photo-square">' + esc(v.placa.slice(0, 3)) + '</div><div class="photo-row-info"><div class="order-owner">' + esc(v.apelido) + ' · <span class="mono">' + esc(v.placa) + '</span></div><div class="order-model">' + esc(v.marca) + ' · ' + esc(v.pasta) + '</div></div>';
+        card.querySelector(".photo-square").addEventListener("click", function () { openPdfViewer(idx); });
+        list.appendChild(card);
+      });
+    }
+
+    function renderCrlveView() {
+      const grid = document.getElementById("crlvFoldersGrid"); grid.innerHTML = "";
+      FOLDERS.forEach(function (folder) {
+        const cnt = VEHICLES.filter(function (v) { return v.pasta === folder; }).length;
+        const btn = document.createElement("button");
+        btn.className = "folder-card" + (selectedCrlvFolder === folder ? " active" : "");
+        btn.innerHTML = '<span style="font-size:12.5px;font-weight:700;">' + esc(folder) + '</span><span class="badge b-slate">' + cnt + '</span>';
+        btn.addEventListener("click", function () {
+          selectedCrlvFolder = selectedCrlvFolder === folder ? "TODAS" : folder;
+          document.getElementById("crlvFolderSelect").value = selectedCrlvFolder;
+          renderCrlveView();
+        });
+        grid.appendChild(btn);
+      });
+      const pool = selectedCrlvFolder === "TODAS" ? VEHICLES : VEHICLES.filter(function (v) { return v.pasta === selectedCrlvFolder; });
+      const vSel = document.getElementById("crlvVehicleSelect");
+      vSel.innerHTML = pool.length
+        ? pool.map(function (v, idx) { return '<option value="' + idx + '">' + esc(v.placa + " — " + v.apelido + " (" + v.marca + ")") + '</option>'; }).join("")
+        : '<option value="-1">Nenhum veículo nesta pasta</option>';
+      const v = pool[selectedCrlvIdx] || pool[0];
+      if (!v) {
+        document.getElementById("crlveDetailCard").innerHTML = '<div style="color:var(--ink-tertiary);font-size:13px;">Nenhum veículo cadastrado na pasta <strong>' + esc(selectedCrlvFolder) + '</strong>.</div>';
+        return;
+      }
+      document.getElementById("crlveDetailCard").innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;">' +
+          '<div><div style="font-size:17px;font-weight:700;">' + esc(v.apelido) + ' · <span class="mono">' + esc(v.placa) + '</span></div><div style="font-size:12px;color:var(--ink-secondary);">Pasta: ' + esc(v.pasta) + ' · Proprietário: ' + esc(v.prop) + '</div></div>' +
+          '<button class="btn btn-sm btn-soft" id="crlvOpenPdfBtn">Visualizar PDF</button>' +
+        '</div>' +
+        '<div class="data-grid">' +
+          '<div class="data-cell"><div class="data-label">Marca / Modelo</div><div class="data-val">' + esc(v.marca) + '</div></div>' +
+          '<div class="data-cell"><div class="data-label">RENAVAM</div><div class="data-val mono">' + esc(v.renavam) + '</div></div>' +
+          '<div class="data-cell"><div class="data-label">Chassi</div><div class="data-val mono">' + esc(v.chassi) + '</div></div>' +
+          '<div class="data-cell"><div class="data-label">Motor</div><div class="data-val mono">' + esc(v.motor) + '</div></div>' +
+          '<div class="data-cell"><div class="data-label">Ano Fab / Mod</div><div class="data-val mono">' + esc(v.anoFab + "/" + v.anoMod) + '</div></div>' +
+          '<div class="data-cell"><div class="data-label">UF / Exercício</div><div class="data-val mono">' + esc(v.uf + " · " + v.ex) + '</div></div>' +
+        '</div>';
+      const pdfBtn = document.getElementById("crlvOpenPdfBtn");
+      if (pdfBtn) pdfBtn.addEventListener("click", function () { openPdfViewer(findVehicleIndexByPlaca(v.placa)); });
+    }
+
+    function openPdfViewer(idx) {
+      const v = VEHICLES[idx]; if (!v) return;
+      document.getElementById("pdfModalTitle").textContent = "CRLV-e — " + v.placa;
+      document.getElementById("pdfModal").classList.add("open");
+    }
+    function closePdfModal() { document.getElementById("pdfModal").classList.remove("open"); }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob), a = document.createElement("a");
+      a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    }
+    function exportCloudJSON() { downloadBlob(new Blob([JSON.stringify({ app:APP_NAME, state:state }, null, 2)], { type:"application/json" }), "limacitros-backup.json"); showToast("Backup exportado"); }
+    function exportPeriodCSV() {
+      const lines = ["OS;Placa;Apelido;Status"];
+      (state.orders || []).forEach(function (o) { lines.push([o.osCode, o.placa, o.apelido, o.statusOs || "aberta"].join(";")); });
+      downloadBlob(new Blob(["\uFEFF" + lines.join("\n")], { type:"text/csv;charset=utf-8;" }), "limacitros-os.csv");
+      showToast("CSV exportado");
+    }
+    function resetAllData() { localStorage.removeItem(LS_KEY); state = createDefaultState(); saveState("Dados resetados"); }
+
+    populateFolderSelects();
+    populatePecasVehicleSelect();
+    updateCounters();
+
+    document.getElementById("brandHomeBtn").addEventListener("click", function () { openScreen("home"); });
+    document.getElementById("topNewOsBtn").addEventListener("click", openNewOsModal);
+    document.getElementById("ordensNewOsBtn").addEventListener("click", openNewOsModal);
+    document.getElementById("clearSearchBtn").addEventListener("click", clearGlobalSearch);
+    document.getElementById("globalSearchInput").addEventListener("input", renderHomeSearchResults);
+    document.querySelectorAll(".st-pill").forEach(function (btn) { btn.addEventListener("click", function () { applyStatusFromHome(btn.getAttribute("data-st")); }); });
+    document.querySelectorAll("[data-screen]").forEach(function (el) { el.addEventListener("click", function () { openScreen(el.getAttribute("data-screen")); }); });
+
+    ["ordensSearchInput","ordensTypeFilter","ordensStatusFilter","ordensDateFrom","ordensDateTo"].forEach(function (id) {
+      document.getElementById(id).addEventListener("input", renderOrdensList);
+      document.getElementById(id).addEventListener("change", renderOrdensList);
+    });
+    document.getElementById("clearDateBtn").addEventListener("click", clearDateRange);
+    document.getElementById("sortBtn").addEventListener("click", toggleSortOrder);
+    document.getElementById("exportCsvBtn").addEventListener("click", exportPeriodCSV);
+    document.getElementById("exportCsvBtn2").addEventListener("click", exportPeriodCSV);
+    document.getElementById("tabRepOrders").addEventListener("click", function () { switchReportTab("orders"); });
+    document.getElementById("tabRepVehicles").addEventListener("click", function () { switchReportTab("vehicles"); });
+    document.getElementById("reportStatusFilter").addEventListener("change", renderReportTables);
+    document.getElementById("reportVehicleFilter").addEventListener("change", renderReportTables);
+    document.getElementById("printReportBtn").addEventListener("click", function () { window.print(); });
+
+    document.getElementById("pecasVehicleFilter").addEventListener("change", renderPecasView);
+    document.getElementById("pecasSearchInput").addEventListener("input", renderPecasView);
+    document.getElementById("clearPecasBtn").addEventListener("click", renderPecasView);
+
+    document.getElementById("addStockBtn").addEventListener("click", function () {
+      const code = (document.getElementById("stkCode").value || "").trim().toUpperCase();
+      const name = (document.getElementById("stkName").value || "").trim();
+      if (!code || !name) return;
+      state.stock.push({ id:"s_" + Date.now(), code:code, name:name, spec:document.getElementById("stkSpec").value.trim(), unit:document.getElementById("stkUnit").value, qty:Number(document.getElementById("stkQty").value || 0), min:Number(document.getElementById("stkMin").value || 0), unitPrice:Number(document.getElementById("stkPrice").value || 0), loc:document.getElementById("stkLoc").value.trim() });
+      saveState("Item salvo"); renderEstoqueView();
+    });
+
+    document.getElementById("addFilterRowBtn").addEventListener("click", function () {
+      state.filters.unshift({ familia:"NOVA FAMÍLIA", oleo:"15W-40", km:"20.000 km", lubTipo:"Interno (Refil)", fOleo:"-", combPrim:"-", combSec:"-", arPrim:"-", arInt:"-", desum:"-", dirHid:"-", obs:"" });
+      editingFilterIndex = 0; saveState("Referência adicionada"); renderRevisaoView();
+    });
+    document.getElementById("revisaoSearchInput").addEventListener("input", renderRevisaoView);
+    document.getElementById("revisaoTypeFilter").addEventListener("change", renderRevisaoView);
+    document.getElementById("printCatalogBtn").addEventListener("click", function () { window.print(); });
+
+    document.getElementById("estoqueSearchInput").addEventListener("input", renderEstoqueView);
+    document.getElementById("crlvFolderSelect").addEventListener("change", function () { selectedCrlvFolder = this.value; selectedCrlvIdx = 0; renderCrlveView(); });
+    document.getElementById("crlvVehicleSelect").addEventListener("change", function () { selectedCrlvIdx = Math.max(0, Number(this.value || 0)); renderCrlveView(); });
+    document.getElementById("importJsonBtn").addEventListener("click", function () { document.getElementById("importJsonInput").click(); });
+    document.getElementById("importJsonInput").addEventListener("change", function (e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function () {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const nextState = parsed && parsed.state ? parsed.state : parsed;
+          if (nextState && typeof nextState === "object") {
+            state = Object.assign(createDefaultState(), nextState);
+            saveState("Backup importado");
+            renderPhotosView();
+          }
+        } catch (err) { showToast("Arquivo JSON inválido."); }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+    document.getElementById("exportJsonBtn").addEventListener("click", exportCloudJSON);
+    document.getElementById("resetDataBtn").addEventListener("click", resetAllData);
+
+    document.getElementById("closeNewOsBtn").addEventListener("click", closeNewOsModal);
+    document.getElementById("cancelNewOsBtn").addEventListener("click", closeNewOsModal);
+    const newOsAddItemBtnEl = document.getElementById("newOsAddItemBtn");
+    if (newOsAddItemBtnEl) newOsAddItemBtnEl.addEventListener("click", addCurrentInputToNewOsDraft);
+    document.getElementById("createNewOsBtn").addEventListener("click", createNewOs);
+    document.getElementById("newOsIdentifyInput").addEventListener("input", matchVehicleFromIdentify);
+    document.getElementById("newOsType").addEventListener("change", toggleNewOsModeField);
+    const newOsDescEl = document.getElementById("newOsDesc");
+    const newOsPriceEl = document.getElementById("newOsUnitPrice");
+    if (newOsPriceEl) newOsPriceEl.addEventListener("input", function () { this.dataset.manualEdit = "1"; });
+    if (newOsDescEl) {
+      newOsDescEl.addEventListener("input", function () {
+        descUserPicked = false;
+        descActiveIdx = 0;
+        renderNewOsDescDropdown();
+        renderStockHint("newOsStockHint", this.value, document.getElementById("newOsPlate").value, "newOsUnitPrice");
+      });
+      newOsDescEl.addEventListener("focus", function () {
+        descActiveIdx = 0;
+        renderNewOsDescDropdown();
+      });
+      newOsDescEl.addEventListener("keydown", function (e) {
+        const dd = document.getElementById("newOsDescDropdown");
+        if (!descResults.length) return;
+        if (e.key === "ArrowDown") {
+          e.preventDefault();
+          descActiveIdx = (descActiveIdx + 1) % descResults.length;
+          renderNewOsDescDropdown();
+        } else if (e.key === "ArrowUp") {
+          e.preventDefault();
+          descActiveIdx = (descActiveIdx - 1 + descResults.length) % descResults.length;
+          renderNewOsDescDropdown();
+        } else if (e.key === "Enter" && dd && dd.style.display !== "none" && descActiveIdx >= 0) {
+          e.preventDefault();
+          applyDescSuggestion(descActiveIdx);
+        } else if (e.key === "Escape" && dd) {
+          dd.style.display = "none";
+        }
+      });
+    }
+    document.addEventListener("click", function (e) {
+      const dd = document.getElementById("newOsDescDropdown");
+      if (dd && !e.target.closest(".autocomplete-wrap")) dd.style.display = "none";
+    });
+
+    document.querySelectorAll(".mtab").forEach(function (tab) {
+      tab.addEventListener("click", function () {
+        const dt = tab.getAttribute("data-dtab");
+        if (dt) switchDtab(dt);
+      });
+    });
+    const copySumBtn = document.getElementById("copySummaryBtn");
+    if (copySumBtn) {
+      copySumBtn.addEventListener("click", function () {
+        const o = getOrderById(currentOrderId);
+        if (!o) return;
+        const txt = o.osCode + " · " + o.apelido + " (" + o.placa + ") · KM: " + (o.kmAtual || 0) + " · Total: " + formatBRL(getOrderCostBreakdown(o).total);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(function () { showToast("Resumo copiado"); }).catch(function () { showToast(txt); });
+        } else {
+          showToast(txt);
+        }
+      });
+    }
+    document.getElementById("closeDossierBtn").addEventListener("click", closeDossier);
+    document.getElementById("deleteOrderBtn").addEventListener("click", deleteCurrentOrder);
+    document.getElementById("dmStatusBtn").addEventListener("click", toggleCurrentOrderStatus);
+    document.getElementById("saveDossierBtn").addEventListener("click", saveDossierChanges);
+    document.getElementById("newOsPlate").addEventListener("input", function () {
+      renderNewOsDescDropdown();
+      renderStockHint("newOsStockHint", document.getElementById("newOsDesc").value, this.value, "newOsUnitPrice");
+    });
+    document.getElementById("newOsNickname").addEventListener("input", function () {
+      renderNewOsDescDropdown();
+      renderStockHint("newOsStockHint", document.getElementById("newOsDesc").value, document.getElementById("newOsPlate").value, "newOsUnitPrice");
+    });
+    document.getElementById("galleryInput").addEventListener("change", function (e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file || !pendingPhotoPlaca) return;
+      const reader = new FileReader();
+      reader.onload = function () {
+        state.photos[pendingPhotoPlaca] = reader.result;
+        saveState("Foto salva");
+        if (currentOrderId) renderDossierBody();
+      };
+      reader.readAsDataURL(file);
+      e.target.value = "";
+    });
+    document.getElementById("cameraInput").addEventListener("change", function (e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file || !pendingPhotoPlaca) return;
+      const reader = new FileReader();
+      reader.onload = function () {
+        state.photos[pendingPhotoPlaca] = reader.result;
+        saveState("Foto capturada");
+        if (currentOrderId) renderDossierBody();
+      };
+      reader.readAsDataURL(file);
+      e.target.value = "";
+    });
+    document.getElementById("closePdfBtn").addEventListener("click", closePdfModal);
+    document.getElementById("closePdfFootBtn").addEventListener("click", closePdfModal);
+  })();
+  </script>
+</body>
+</html>
